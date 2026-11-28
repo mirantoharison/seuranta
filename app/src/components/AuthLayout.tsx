@@ -33,7 +33,7 @@ const BUBBLES: Bubble[] = lazy(() => ([
   { text: tr('Devoirs terminés ✓', 'Homework done ✓'), side: 'right', style: { right: '4%', top: '6%' }, drift: { duration: 9, delay: 0.3 } },
   { text: tr('Cette semaine : 2 h 05 par jour en moyenne, c’est 20 min de moins que la semaine dernière.', 'This week: 2 h 05 a day on average, 20 min less than last week.'), side: 'left', style: { right: '13%', top: '20%' }, drift: { duration: 12, delay: 1.7 } },
   { text: tr('Demande refusée : il est déjà tard.', 'Request denied: it is already late.'), side: 'right', style: { right: '3%', top: '36%' }, drift: { duration: 11, delay: 0.9 } },
-  { text: 'Minecraft : 1 h 12 aujourd’hui', side: 'left', style: { right: '14%', top: '51%' }, accent: true, drift: { duration: 13, delay: 2.1 } },
+  { text: tr('Minecraft : 1 h 12 aujourd’hui', 'Minecraft: 1 h 12 today'), side: 'left', style: { right: '14%', top: '51%' }, accent: true, drift: { duration: 13, delay: 2.1 } },
   { text: 'Bonne nuit ! 🌙', side: 'right', style: { right: '4%', top: '66%' }, onPhone: true, drift: { duration: 12, delay: 0.6 } },
   { text: tr('Le PC est verrouillé jusqu’à 07:00.', 'The PC is locked until 07:00.'), side: 'left', style: { right: '12%', top: '81%' }, drift: { duration: 9, delay: 1.5 } },
 
@@ -41,7 +41,7 @@ const BUBBLES: Bubble[] = lazy(() => ([
   { text: 'typing-2', side: 'right', style: { left: '47%', bottom: '3%' }, typing: true, drift: { duration: 9, delay: 1.6 } },
 
   { text: tr('Synchronisé il y a 4 s', 'Synced 4 s ago'), side: 'left', style: { left: '27%', top: '10%' }, far: true, drift: { duration: 14, delay: 0.2 } },
-  { text: '3 applications aujourd’hui', side: 'right', style: { right: '26%', top: '12%' }, far: true, drift: { duration: 15, delay: 1.3 } },
+  { text: tr('3 applications aujourd’hui', '3 applications today'), side: 'right', style: { right: '26%', top: '12%' }, far: true, drift: { duration: 15, delay: 1.3 } },
   { text: 'Scolaire : 0:48', side: 'left', style: { left: '30%', bottom: '10%' }, far: true, drift: { duration: 13, delay: 2.2 } },
   { text: tr('Agent connecté', 'Agent connected'), side: 'right', style: { right: '30%', bottom: '12%' }, far: true, drift: { duration: 16, delay: 0.9 } },
 ]))

@@ -355,7 +355,7 @@ export function LimitsTab({ o, onSaved }: { o: Overview; onSaved: () => void }) 
               const active = Object.entries(p.values).every(([c, v]) => (editSet[c] ?? 0) === v)
               const none = p.id === 'none'
               return <ChoiceCard key={p.id} active={active} onClick={() => applyProfile(p.values)} icon={p.icon} title={p.label}
-                value={none ? '∞' : fmtMin(p.values.games)} hint={none ? 'Aucun quota' : `Jeux · ${fmtMin(p.values.web)} de web`} />
+                value={none ? '∞' : fmtMin(p.values.games)} hint={none ? tr('Aucun quota', 'No quota') : tr(`Jeux · ${fmtMin(p.values.web)} de web`, `Games · ${fmtMin(p.values.web)} of web`)} />
             })}
           </div>
         </CardContent>

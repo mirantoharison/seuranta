@@ -45,7 +45,7 @@ function NavButton({ item, active, collapsed, onSelect }: { item: NavItem; activ
       onClick={() => onSelect(item.id)}
       aria-current={active ? 'page' : undefined}
       // La pastille est annoncée : la couleur seule ne dit rien à tout le monde.
-      aria-label={collapsed || hasCount ? `${item.label}${hasCount ? ` — ${item.count} en attente` : ''}` : undefined}
+      aria-label={collapsed || hasCount ? `${item.label}${hasCount ? tr(` — ${item.count} en attente`, ` — ${item.count} pending`) : ''}` : undefined}
       title={collapsed ? item.label : undefined}
       className={cn(
         'relative flex h-9 w-full items-center gap-3 rounded-md px-3 text-left text-xs outline-none transition-colors',
@@ -90,7 +90,7 @@ export default function AppShell({ items, footerItems = [], activeId, onSelect, 
             <button type="button" onClick={toggle} aria-label={collapsed ? tr('Déplier la barre latérale', 'Expand the sidebar') : tr('Replier la barre latérale', 'Collapse the sidebar')}
               className="mb-2 flex h-9 w-full items-center gap-3 rounded-md px-3 text-foreground/80 outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring">
               <Menu className="size-4 shrink-0" />
-              {!collapsed && <><img src={icon} alt="" className="size-5 shrink-0 object-contain" /><span className="font-semibold tracking-tight">Seuranta</span></>}
+              {!collapsed && <><img src={icon} alt="" className="size-5 shrink-0 object-contain" /><span className="font-hand text-2xl font-bold leading-none">Seuranta</span></>}
             </button>
             {items.map(it => <NavButton key={it.id} item={it} active={it.id === activeId} collapsed={collapsed} onSelect={onSelect} />)}
           </div>

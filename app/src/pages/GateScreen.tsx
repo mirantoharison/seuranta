@@ -302,11 +302,11 @@ export default function GateScreen() {
 
         {/* Trois tuiles, comme sur la maquette : temps d'utilisation, accès libre, heure du dernier accès. */}
         <div className="mt-8 grid w-full max-w-4xl gap-4 md:grid-cols-3">
-          <Tile n={8} icon={Hourglass} value={fmtDuration(counted)} text="Temps d’utilisation aujourd’hui" progress={budget > 0 ? Math.min(100, (used / budget) * 100) : undefined} />
+          <Tile n={8} icon={Hourglass} value={fmtDuration(counted)} text={tr('Temps d’utilisation aujourd’hui', 'Usage time today')} progress={budget > 0 ? Math.min(100, (used / budget) * 100) : undefined} />
           {unlimited.length > 0
             ? <Tile n={9} icon={GraduationCap} value={tr('Illimité', 'Unlimited')} text={tr(`Accès ${unlimited.length > 1 ? `${unlimited.slice(0, -1).join(', ')} et ${unlimited[unlimited.length - 1]}` : unlimited[0]}`, `Access ${unlimited.length > 1 ? `${unlimited.slice(0, -1).join(', ')} and ${unlimited[unlimited.length - 1]}` : unlimited[0]}`)} />
-            : <Tile n={9} icon={GraduationCap} value={tightest ? fmtDuration(tightest.remainingSec ?? 0) : '—'} text={tightest ? `Reste en ${label(tightest.category).toLowerCase()}` : 'Aucune limite aujourd’hui'} />}
-          <Tile n={10} icon={History} value={st?.lastAccess ? hhmm(new Date(st.lastAccess * 1000)) : '—'} text={st?.lastAccess ? 'Heure de dernier accès' : tr('Aucun accès enregistré', 'No access recorded')} />
+            : <Tile n={9} icon={GraduationCap} value={tightest ? fmtDuration(tightest.remainingSec ?? 0) : '—'} text={tightest ? tr(`Reste en ${label(tightest.category).toLowerCase()}`, `Left in ${label(tightest.category).toLowerCase()}`) : tr('Aucune limite aujourd’hui', 'No limit today')} />}
+          <Tile n={10} icon={History} value={st?.lastAccess ? hhmm(new Date(st.lastAccess * 1000)) : '—'} text={st?.lastAccess ? tr('Heure de dernier accès', 'Time of last access') : tr('Aucun accès enregistré', 'No access recorded')} />
         </div>
 
         <div className="gate-enter mt-8 flex w-full max-w-md items-center gap-4 text-xs text-foreground/50" style={at(11)}>
