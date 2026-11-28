@@ -11,6 +11,18 @@ app/          app Tauri : espace parent + vue enfant (transparente)
 bin/          binaires compilés
 ```
 
+## Aperçu
+
+Données de démonstration (enfant fictif « Lina »).
+
+| Espace parent : aperçu | Espace parent : limites |
+|---|---|
+| ![Aperçu du parent](docs/screenshots/parent-apercu.png) | ![Limites du parent](docs/screenshots/parent-limites.png) |
+
+| Vue de l'enfant (transparente) | Espace parent mobile (`/m/`) |
+|---|---|
+| ![Accueil de l'enfant](docs/screenshots/enfant-accueil.png) | <img src="docs/screenshots/mobile.png" alt="Espace parent mobile" width="300"> |
+
 ## Démarrer
 
 ```powershell
