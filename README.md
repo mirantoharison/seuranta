@@ -1,129 +1,127 @@
-# Seuranta — contrôle parental pour Windows
+# Seuranta — parental control for Windows
 
-**Français** · [English](README.en.md)
+Seuranta measures how long a child spends on their computer, enforces limits that the parents set, and stays **transparent**: the child sees exactly what their parents see.
 
-Seuranta mesure le temps passé par un enfant sur son ordinateur, applique des limites que les parents règlent, et reste **transparent** : l'enfant voit exactement ce que ses parents voient.
+> **What Seuranta does not look at**: no screens, no websites, no keystrokes. Only *which application is in the foreground* (and its window title), and for how long.
 
-> **Ce que Seuranta ne regarde pas** : ni les écrans, ni les sites, ni les frappes. Seulement *quelle application est au premier plan* (et son titre de fenêtre), et pour combien de temps.
+Go (server + agent) · Tauri + Vite + React + shadcn/ui (parent / child app) · pure-Go SQLite (no cgo).
 
-Go (serveur + agent) · Tauri + Vite + React + shadcn/ui (app parent / enfant) · SQLite pur Go (sans cgo).
+## Overview
 
-## Aperçu
+Demo data (fictional child “Lina”).
 
-Données de démonstration (enfant fictif « Lina »).
-
-| Espace parent : aperçu | Espace parent : limites |
+| Parent area: overview | Parent area: limits |
 |---|---|
-| ![Aperçu du parent](docs/screenshots/parent-apercu.png) | ![Limites du parent](docs/screenshots/parent-limites.png) |
+| ![Parent overview](docs/screenshots/parent-overview.png) | ![Parent limits](docs/screenshots/parent-limits.png) |
 
-| Vue de l'enfant (transparente) | Espace parent mobile (`/m/`) |
+| Child view (transparent) | Mobile parent area (`/m/`) |
 |---|---|
-| ![Accueil de l'enfant](docs/screenshots/enfant-accueil.png) | <img src="docs/screenshots/mobile.png" alt="Espace parent mobile" width="300"> |
+| ![Child home](docs/screenshots/child-home.png) | <img src="docs/screenshots/mobile.png" alt="Mobile parent area" width="300"> |
 
-## Fonctionnalités
+## Features
 
-**Mesure**
-- Décompte à la seconde de l'application au premier plan, par jour et par catégorie (Jeux, Réseaux sociaux, Vidéo, Web, Scolaire, Autre). En vidéo, seul le temps où du **son sort** compte.
-- Écran partagé, plusieurs postes par enfant, historique jour par jour, contenu ouvert par application (titres de fenêtre, 30 jours), carte de chaleur jour × heure, bilan hebdomadaire.
+**Measuring**
+- Per-second counting of the foreground application, by day and by category (Games, Social, Video, Web, School, Other). For video, only the time when **sound is playing** counts.
+- Split screen, several computers per child, day-by-day history, open content per application (window titles, 30 days), day × hour heatmap, weekly summary.
 
-**Limites**
-- Quotas par catégorie et par application, variante week-end, quota partagé entre catégories, plages horaires (« jeux de 16 h à 19 h »), horaires de nuit, calendrier d'exceptions (vacances, jours fériés).
-- Règles à la limite atteinte : fermer, réduire, verrouiller, couper le son, prévenir seulement ; délai de grâce, escalade, paliers d'avertissement.
-- Mode concentration (applications scolaires seulement), mode invité, rappel de pause, pause d'internet.
-- L'enfant peut **demander du temps** ; le parent accorde ou refuse (depuis l'app, le téléphone ou une notification).
+**Limits**
+- Quotas per category and per application, weekend variant, quota shared between categories, time windows (“games from 4 pm to 7 pm”), night hours, exceptions calendar (holidays, days off).
+- Rules when a limit is reached: close, minimize, lock, mute, or just warn; grace period, escalation, warning steps.
+- Focus mode (school applications only), guest mode, break reminder, internet pause.
+- The child can **ask for more time**; the parent approves or denies it (from the app, the phone or a notification).
 
-**Suivi et alertes**
-- Notifications push sur le téléphone (ntfy, Telegram, webhook), alertes d'usage et d'anomalies, nouvelle application, nouvel ordinateur, machine virtuelle, horloge modifiée, agent arrêté.
-- Objectifs de bien-être avec séries et badges, comparaison entre enfants (page Famille), journal des modifications, comptes parents (administrateur / limité).
+**Monitoring and alerts**
+- Phone push notifications (ntfy, Telegram, webhook), usage and anomaly alerts, new application, new computer, virtual machine, clock changed, agent stopped.
+- Wellbeing goals with streaks and badges, comparison between children (Family page), change log, parent accounts (administrator / limited).
 
 **Protection**
-- Agent protégé (tâche planifiée, fichiers en lecture seule pour l'enfant), compte Windows enfant standard, écran d'accès plein écran (PIN, authentificateur, passkey, code à usage unique, validation par un parent).
-- HTTPS avec certificat épinglé, sauvegardes automatiques de la base.
+- Protected agent (scheduled task, files read-only for the child), standard Windows account for the child, full-screen access screen (PIN, authenticator, passkey, one-time code, approval by a parent).
+- HTTPS with a pinned certificate, automatic database backups.
 
-**Confort**
-- Espace parent mobile installable (PWA), serveur en service Windows installable depuis l'app, interface en **français et anglais**, thème clair / sombre.
+**Comfort**
+- Installable mobile parent area (PWA), server installable as a Windows service from the app, interface in **French and English**, light / dark theme.
 
-Le détail de chaque fonctionnalité (comportement, fichiers, API, limites) est dans la **[référence technique](docs/TECHNICAL.md)**.
+The details of each feature (behaviour, files, API, limits) are in the **[technical reference](docs/TECHNICAL.md)** (written in French).
 
 ## Architecture
 
 ```
-cmd/server    API HTTP + SQLite (pur Go, sans cgo) ; page parent mobile /m/
-cmd/agent     agent Windows sur le PC de l'enfant (mesure, avertit, bloque, verrouille, écran d'accès)
-internal/     store (SQLite), api (HTTP), classify (application → catégorie)
-app/          app Tauri : espace parent + vue enfant (transparente)
-scripts/      build et installation (serveur, agent, compte enfant, certificat)
-docs/         référence technique et captures d'écran
+cmd/server    HTTP API + SQLite (pure Go, no cgo); mobile parent page /m/
+cmd/agent     Windows agent on the child's PC (measures, warns, blocks, locks, access screen)
+internal/     store (SQLite), api (HTTP), classify (application → category)
+app/          Tauri app: parent area + child view (transparent)
+scripts/      build and install (server, agent, child account, certificate)
+docs/         technical reference and screenshots
 ```
 
-L'agent envoie ses mesures par lots toutes les 10 s (ou 30 s) ; le serveur cumule et répond `ok | warn | block | lock`. Il raccourcit l'envoi à l'approche d'une limite ou du coucher : le blocage tombe à la seconde près.
+The agent sends its measurements in batches every 10 s (or 30 s); the server accumulates them and answers `ok | warn | block | lock`. It shortens the interval as a limit or bedtime approaches, so blocking lands to the second.
 
-## Démarrage rapide (développement)
+## Quick start (development)
 
-Prérequis : Go 1.26, Node.js, Rust (pour Tauri) et WebView2.
+Prerequisites: Go 1.26, Node.js, Rust (for Tauri) and WebView2.
 
 ```powershell
-# 1. Compiler
+# 1. Build
 go build -o bin/seuranta-server.exe ./cmd/server
 go build -ldflags "-H windowsgui" -o bin/seuranta-agent.exe ./cmd/agent
 
-# 2. Serveur (0.0.0.0 pour que le PC de l'enfant l'atteigne sur le réseau local)
+# 2. Server (0.0.0.0 so the child's PC can reach it on the local network)
 ./bin/seuranta-server.exe --addr 0.0.0.0:8731
 
-# 3. App parent (dev) : crée le PIN, ajoute l'enfant, copie son code
+# 3. Parent app (dev): create the PIN, add the child, copy their code
 cd app; npm install; npm run tauri dev
 
-# 4. PC enfant : bin/config.json à côté de l'agent, puis démarrage automatique
-#    {"server":"http://IP_DU_PARENT:8731","token":"CODE_ENFANT"}
+# 4. Child's PC: bin/config.json next to the agent, then autostart
+#    {"server":"http://PARENT_IP:8731","token":"CHILD_CODE"}
 ./bin/seuranta-agent.exe --install
 ```
 
-> L'écran d'accès de l'agent est une page React embarquée : lancer `cd app; npm run build:gate` **avant** `go build` de l'agent (`scripts\build.ps1` le fait).
+> The agent's access screen is an embedded React page: run `cd app; npm run build:gate` **before** `go build` of the agent (`scripts\build.ps1` does it for you).
 
-## Installation par paquet
+## Package install
 
 ```powershell
-.\scripts\build.ps1               # -> dist\Seuranta-0.1.0.zip (serveur, agent, scripts) ; -WithApp ajoute l'installateur de l'app
+.\scripts\build.ps1               # -> dist\Seuranta-0.1.0.zip (server, agent, scripts); -WithApp adds the app installer
 
-# PC des parents (administrateur) : copie dans %ProgramData%\Seuranta, démarrage avec Windows, sauvegardes quotidiennes
+# Parents' PC (administrator): copies to %ProgramData%\Seuranta, starts with Windows, daily backups
 .\install.cmd -Role Server -Lan
 
-# PC de l'enfant : jeton à copier depuis la page « Enfants » de l'app parent
-.\install.cmd -Role Agent -Server http://IP_DU_PARENT:8731 -Token CODE_ENFANT
+# Child's PC: copy the token from the "Children" page of the parent app
+.\install.cmd -Role Agent -Server http://PARENT_IP:8731 -Token CHILD_CODE
 ```
 
-Pour une vraie protection, sur le PC de l'enfant (administrateur) :
+For real protection, on the child's PC (administrator):
 
 ```powershell
-.\scripts\create-child-account.ps1 -Name lea -Server http://IP_DU_PARENT:8731 -Token CODE_ENFANT
-# ou, sur un compte existant :
-.\install.cmd -Role Agent -Protected -Server http://IP_DU_PARENT:8731 -Token CODE_ENFANT
+.\scripts\create-child-account.ps1 -Name lea -Server http://PARENT_IP:8731 -Token CHILD_CODE
+# or, on an existing account:
+.\install.cmd -Role Agent -Protected -Server http://PARENT_IP:8731 -Token CHILD_CODE
 ```
 
-Ces scripts modifient le système (compte, tâches planifiées, droits) : **essayer d'abord sur un PC de test**. `-Uninstall` retire l'un ou l'autre ; `-Purge` supprime aussi la base.
+These scripts change the system (account, scheduled tasks, permissions): **try them on a test PC first**. `-Uninstall` removes either one; `-Purge` also deletes the database.
 
-### Serveur en service Windows
+### Server as a Windows service
 
-Réglages → **Serveur** (app parent, sur le PC du serveur) : installer, démarrer, arrêter ou désinstaller le service `SeurantaServer`. Windows demande les identifiants d'un administrateur (UAC). Le serveur doit être dans `%ProgramData%\Seuranta` (`install.cmd -Role Server` l'y copie). En ligne de commande : `seuranta-server.exe -svc install|uninstall|start|stop`.
+Settings → **Server** (parent app, on the server's PC): install, start, stop or uninstall the `SeurantaServer` service. Windows asks for an administrator’s credentials (UAC). The server must be in `%ProgramData%\Seuranta` (`install.cmd -Role Server` copies it there). From the command line: `seuranta-server.exe -svc install|uninstall|start|stop`.
 
-### Accès mobile
+### Mobile access
 
-Réglages → **Accès mobile** liste les adresses du serveur (une par carte réseau) avec un interrupteur et l'état d'usage de chacune. Ouvrir le lien sur le téléphone (même Wi-Fi), saisir le PIN, puis « Ajouter à l'écran d'accueil ». Hors de la maison, passer par un VPN privé (Tailscale, WireGuard) plutôt que d'exposer le serveur sur internet.
+Settings → **Mobile access** lists the server’s addresses (one per network adapter) with a switch and the usage status of each. Open the link on your phone (same Wi-Fi), enter the PIN, then “Add to home screen”. Away from home, use a private VPN (Tailscale, WireGuard) rather than exposing the server to the internet.
 
-## Sécurité et limites
+## Security and limits
 
-- **Le PIN et les jetons voyagent en clair** sur le réseau local sans `-tls` : activer HTTPS (`seuranta-server -tls`, l'agent épingle le certificat) avant toute exposition.
-- **Un enfant administrateur de son PC peut tout arrêter.** Utiliser un compte Windows standard et l'agent protégé ; même ainsi, un enfant qui connaît le mot de passe d'un compte administrateur peut contourner la protection.
-- Le serveur **témoigne** plus qu'il n'empêche : arrêt de l'agent, horloge modifiée, machine virtuelle ou nouvel ordinateur sont écrits au journal et peuvent déclencher une notification.
-- Le filtrage web se limite à la classification par titre de fenêtre du navigateur.
-- Écran partagé : le son est attribué par exécutable, pas par fenêtre. Manette de jeu : un jeu sans son ni clavier/souris au-delà de 60 s cesse d'être décompté.
-- Les messages du serveur et de l'agent (erreurs, alertes de blocage) sont en français ; l'interface est bilingue.
-- Ne pas modifier la base à la main pendant que le serveur tourne (cache en mémoire).
+- **The PIN and tokens travel in clear text** on the local network without `-tls`: turn on HTTPS (`seuranta-server -tls`, the agent pins the certificate) before any exposure.
+- **A child who is an administrator of their PC can stop everything.** Use a standard Windows account and the protected agent; even then, a child who knows an administrator account’s password can get around the protection.
+- The server **bears witness** more than it prevents: a stopped agent, a changed clock, a virtual machine or a new computer are written to the log and can trigger a notification.
+- Web filtering is limited to classification by the browser’s window title.
+- Split screen: sound is attributed per executable, not per window. Game controllers: a game with no sound and no keyboard/mouse for over 60 s stops being counted.
+- Server and agent messages (errors, blocking alerts) are in French; the interface is bilingual.
+- Do not edit the database by hand while the server is running (in-memory cache).
 
-La liste complète des limites de chaque fonctionnalité est dans la [référence technique](docs/TECHNICAL.md).
+The full list of limits for each feature is in the [technical reference](docs/TECHNICAL.md).
 
-## Feuille de route
+## Roadmap
 
-- [ ] **Agent Android / macOS** : seul l'agent Windows existe. Le serveur et le protocole `/api/agent/*` sont déjà indépendants de la plateforme.
-- [ ] Traduire les messages du serveur et de l'agent (réglage de langue côté serveur).
-- [ ] Traduire la référence technique en anglais.
+- [ ] **Android / macOS agent**: only the Windows agent exists. The server and the `/api/agent/*` protocol are already platform-independent.
+- [ ] Translate the server and agent messages (server-side language setting).
+- [ ] Translate the technical reference (`docs/TECHNICAL.md`) into English.

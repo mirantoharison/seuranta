@@ -1,9 +1,9 @@
 # Seuranta — référence technique
 
 Documentation détaillée (une entrée par fonctionnalité : comportement, fichiers, API, limites).
-Pour une présentation et le démarrage rapide, voir le [README](../README.md) · [English README](../README.en.md).
+For an introduction and the quick start, see the [README](../README.md) (English).
 
-> Cette référence est rédigée en français ; le README principal existe en français et en anglais.
+> This reference is written in French (an English translation is on the roadmap).
 
 ## Mesure, décompte et règles
 
