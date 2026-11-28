@@ -9,14 +9,14 @@ const BLOCKED: &[&str] = &[
   "cmd.exe", "powershell.exe", "pwsh.exe", "wscript.exe", "cscript.exe", "mshta.exe", "wsl.exe", "bash.exe",
   "regsvr32.exe", "rundll32.exe", "reg.exe", "regedit.exe", "taskkill.exe", "tasklist.exe", "schtasks.exe",
   "sc.exe", "net.exe", "net1.exe", "msiexec.exe", "wmic.exe", "bitsadmin.exe", "certutil.exe", "conhost.exe",
-  "taskmgr.exe", "mmc.exe", "control.exe", "gpedit.msc", "monitor-agent.exe", "monitor-server.exe",
+  "taskmgr.exe", "mmc.exe", "control.exe", "gpedit.msc", "seuranta-agent.exe", "seuranta-server.exe",
 ];
 
 /// Lance une application du PC (celle qu'on a vue dans « Tes applications »).
 ///
 /// IMPORTANT : le chemin vient du serveur (déclaré par l'agent), donc on ne lui fait pas confiance aveuglément :
 /// chemin absolu, sans « .. », fichier .exe existant, hors liste de programmes interdits. Le processus est
-/// détaché : fermer Monitor ne ferme pas l'application lancée. Le quota de la catégorie reste appliqué par
+/// détaché : fermer Seuranta ne ferme pas l'application lancée. Le quota de la catégorie reste appliqué par
 /// l'agent, qui ferme une application dont la limite est atteinte.
 #[tauri::command]
 fn launch_app(path: String) -> Result<(), String> {
@@ -45,7 +45,7 @@ fn launch_app(path: String) -> Result<(), String> {
   if let Some(dir) = p.parent() {
     cmd.current_dir(dir);
   }
-  // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP : l'application vit sa vie, indépendante de Monitor.
+  // DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP : l'application vit sa vie, indépendante de Seuranta.
   #[cfg(windows)]
   cmd.creation_flags(0x0000_0008 | 0x0000_0200);
   cmd.spawn().map(|_| ()).map_err(|e| e.to_string())
@@ -55,12 +55,12 @@ fn launch_app(path: String) -> Result<(), String> {
 ///
 /// IMPORTANT : la validation par le code parent est faite par l'écran enfant AVANT l'appel ; le vrai garde-fou est ici
 /// l'UAC de Windows (`-Verb RunAs`) : sans les identifiants d'un administrateur, rien ne se passe. Le chemin de l'agent
-/// est FIXE (jamais fourni par l'écran) : seul l'agent protégé de `%ProgramData%/Monitor/agent`, en lecture seule pour
+/// est FIXE (jamais fourni par l'écran) : seul l'agent protégé de `%ProgramData%/Seuranta/agent`, en lecture seule pour
 /// l'enfant, est élevé — élever un fichier modifiable par l'enfant lui donnerait les droits administrateur.
 #[tauri::command]
 async fn netguard_setup(remove: bool) -> Result<String, String> {
   let base = std::env::var("ProgramData").map_err(|_| "dossier ProgramData introuvable")?;
-  let exe = Path::new(&base).join("Monitor").join("agent").join("monitor-agent.exe");
+  let exe = Path::new(&base).join("Seuranta").join("agent").join("seuranta-agent.exe");
   if !exe.is_file() {
     return Err("L'agent protégé n'est pas installé sur ce PC (install.ps1 -Protected).".into());
   }
@@ -84,23 +84,23 @@ async fn netguard_setup(remove: bool) -> Result<String, String> {
   }
 }
 
-/// Chemin FIXE du serveur installé en service : seul `%ProgramData%\Monitor\monitor-server.exe` (non modifiable par un
+/// Chemin FIXE du serveur installé en service : seul `%ProgramData%\Seuranta\seuranta-server.exe` (non modifiable par un
 /// compte standard) peut être élevé — élever un fichier que l'enfant pourrait remplacer lui donnerait les droits SYSTEM.
 fn service_exe() -> Result<std::path::PathBuf, String> {
   let base = std::env::var("ProgramData").map_err(|_| "dossier ProgramData introuvable".to_string())?;
-  let exe = Path::new(&base).join("Monitor").join("monitor-server.exe");
+  let exe = Path::new(&base).join("Seuranta").join("seuranta-server.exe");
   if exe.is_file() {
     Ok(exe)
   } else {
-    Err("Le serveur n'est pas dans C:/ProgramData/Monitor : lance d'abord install.cmd -Role Server (copie le serveur à cet endroit).".into())
+    Err("Le serveur n'est pas dans C:/ProgramData/Seuranta : lance d'abord install.cmd -Role Server (copie le serveur à cet endroit).".into())
   }
 }
 
-/// État du service Windows « MonitorServer » : running | stopped | pending | absent | unknown. Lecture seule : aucun droit requis.
+/// État du service Windows « SeurantaServer » : running | stopped | pending | absent | unknown. Lecture seule : aucun droit requis.
 #[tauri::command]
 fn server_service_status() -> String {
   let mut cmd = std::process::Command::new("sc");
-  cmd.args(["query", "MonitorServer"]);
+  cmd.args(["query", "SeurantaServer"]);
   #[cfg(windows)]
   cmd.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
   match cmd.output() {
@@ -150,7 +150,7 @@ async fn server_service(action: String, lan: bool) -> Result<String, String> {
       _ => "Service arrêté.",
     }
     .into()),
-    Some(2) => Err("Emplacement du serveur non sûr : il doit être dans C:/ProgramData/Monitor (install.cmd -Role Server).".into()),
+    Some(2) => Err("Emplacement du serveur non sûr : il doit être dans C:/ProgramData/Seuranta (install.cmd -Role Server).".into()),
     Some(3) => Err("Windows a refusé l'opération (service déjà dans cet état, ou port occupé).".into()),
     Some(4) => Err("Droits administrateur manquants.".into()),
     _ => Err("Opération annulée ou refusée par Windows (identifiants administrateur requis).".into()),
@@ -161,10 +161,10 @@ async fn server_service(action: String, lan: bool) -> Result<String, String> {
 #[tauri::command]
 fn server_default_path() -> String {
   let base = std::env::var("ProgramData").unwrap_or_else(|_| "C:/ProgramData".into());
-  Path::new(&base).join("Monitor").join("monitor-server.exe").display().to_string().replace('\\', "/")
+  Path::new(&base).join("Seuranta").join("seuranta-server.exe").display().to_string().replace('\\', "/")
 }
 
-/// Ouvre la boîte « Ouvrir un fichier » de Windows pour choisir `monitor-server.exe` ; renvoie le chemin, ou rien si
+/// Ouvre la boîte « Ouvrir un fichier » de Windows pour choisir `seuranta-server.exe` ; renvoie le chemin, ou rien si
 /// l'utilisateur annule. Aucune dépendance : une fenêtre PowerShell/WinForms (STA), au premier plan.
 #[tauri::command]
 async fn pick_server_file(start: Option<String>) -> Result<Option<String>, String> {
@@ -175,8 +175,8 @@ async fn pick_server_file(start: Option<String>) -> Result<Option<String>, Strin
   let script = format!(
     "[Console]::OutputEncoding=[Text.Encoding]::UTF8; Add-Type -AssemblyName System.Windows.Forms; \
      $o = New-Object System.Windows.Forms.Form -Property @{{TopMost=$true; ShowInTaskbar=$false; Opacity=0}}; \
-     $o.Show(); $d = New-Object System.Windows.Forms.OpenFileDialog; $d.Filter = 'monitor-server.exe|monitor-server.exe'; \
-     $d.Title = 'Choisir monitor-server.exe'; $d.InitialDirectory = '{}'; \
+     $o.Show(); $d = New-Object System.Windows.Forms.OpenFileDialog; $d.Filter = 'seuranta-server.exe|seuranta-server.exe'; \
+     $d.Title = 'Choisir seuranta-server.exe'; $d.InitialDirectory = '{}'; \
      if ($d.ShowDialog($o) -eq 'OK') {{ Write-Output $d.FileName }}",
     dir.replace('\'', "''")
   );
@@ -189,8 +189,8 @@ async fn pick_server_file(start: Option<String>) -> Result<Option<String>, Strin
   Ok(if picked.is_empty() { None } else { Some(picked) })
 }
 
-/// Démarrage de SECOURS du serveur à l'ouverture de l'app parent (sans service) : lance `monitor-server.exe`, sans
-/// élévation, détaché. Le fichier doit s'appeler exactement `monitor-server.exe` ; sans chemin, celui de ProgramData.
+/// Démarrage de SECOURS du serveur à l'ouverture de l'app parent (sans service) : lance `seuranta-server.exe`, sans
+/// élévation, détaché. Le fichier doit s'appeler exactement `seuranta-server.exe` ; sans chemin, celui de ProgramData.
 #[tauri::command]
 fn server_spawn(path: Option<String>) -> Result<(), String> {
   let exe = match path.filter(|p| !p.trim().is_empty()) {
@@ -200,8 +200,8 @@ fn server_spawn(path: Option<String>) -> Result<(), String> {
   if !exe.is_absolute() || exe.components().any(|c| matches!(c, Component::ParentDir)) {
     return Err("chemin invalide".into());
   }
-  if exe.file_name().and_then(|n| n.to_str()).map(|n| n.to_lowercase()) != Some("monitor-server.exe".into()) {
-    return Err("le fichier doit s'appeler monitor-server.exe".into());
+  if exe.file_name().and_then(|n| n.to_str()).map(|n| n.to_lowercase()) != Some("seuranta-server.exe".into()) {
+    return Err("le fichier doit s'appeler seuranta-server.exe".into());
   }
   if !exe.is_file() {
     return Err("serveur introuvable à cet emplacement".into());

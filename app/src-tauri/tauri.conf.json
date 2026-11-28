@@ -1,9 +1,9 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Monitor",
-  "mainBinaryName": "monitor-app",
+  "productName": "Seuranta",
+  "mainBinaryName": "seuranta-app",
   "version": "0.1.0",
-  "identifier": "app.monitor.parental",
+  "identifier": "app.seuranta.parental",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
   "app": {
     "windows": [
       {
-        "title": "Monitor - Contrôle parental",
+        "title": "Seuranta - Contrôle parental",
         "width": 960,
         "height": 720,
         "resizable": true,
