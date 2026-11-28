@@ -1,6 +1,7 @@
-export const CATEGORY_LABEL: Record<string, string> = {
-  games: 'Jeux', social: 'Réseaux sociaux', video: 'Vidéo', web: 'Web', school: 'Scolaire', other: 'Autre',
-}
+import { lazy, locale, tr } from '@/lib/i18n'
+export const CATEGORY_LABEL: Record<string, string> = lazy(() => ({
+  games: tr('Jeux', 'Games'), social: tr('Réseaux sociaux', 'Social'), video: tr('Vidéo', 'Video'), web: 'Web', school: tr('Scolaire', 'School'), other: tr('Autre', 'Other'),
+}))
 export const CATEGORIES = Object.keys(CATEGORY_LABEL)
 
 /**
@@ -27,25 +28,25 @@ export function fmtClock(sec: number): string {
   return `${p(Math.floor(s / 3600))}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`
 }
 
-const DAY_FMT = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' })
+const DAY_FMT = lazy(() => new Intl.DateTimeFormat(locale(), { weekday: 'short' }))
 export const weekdayShort = (day: string) => DAY_FMT.format(new Date(day + 'T12:00:00'))
 
 /** « à l'instant », « il y a 5 min », « il y a 3 h », « il y a 2 j » à partir d'un écart en secondes. */
 export function fmtAgo(sec: number): string {
-  if (sec < 60) return "à l'instant"
-  if (sec < 3600) return `il y a ${Math.floor(sec / 60)} min`
-  if (sec < 86400) return `il y a ${Math.floor(sec / 3600)} h`
-  return `il y a ${Math.floor(sec / 86400)} j`
+  if (sec < 60) return tr("à l'instant", 'just now')
+  if (sec < 3600) return tr(`il y a ${Math.floor(sec / 60)} min`, `${Math.floor(sec / 60)} min ago`)
+  if (sec < 86400) return tr(`il y a ${Math.floor(sec / 3600)} h`, `${Math.floor(sec / 3600)} h ago`)
+  return tr(`il y a ${Math.floor(sec / 86400)} j`, `${Math.floor(sec / 86400)} d ago`)
 }
 
 /** Tranches de date d'une liste (de la plus récente à la plus ancienne). */
-export const DATE_GROUPS = [
-  { id: 'today', label: "Aujourd'hui" },
-  { id: 'yesterday', label: 'Hier' },
-  { id: 'week', label: 'Cette semaine' },
-  { id: 'month', label: 'Ce mois-ci' },
-  { id: 'older', label: 'Plus ancien' },
-] as const
+export const DATE_GROUPS = lazy(() => ([
+  { id: 'today', label: tr('Aujourd\'hui', 'Today') },
+  { id: 'yesterday', label: tr('Hier', 'Yesterday') },
+  { id: 'week', label: tr('Cette semaine', 'This week') },
+  { id: 'month', label: tr('Ce mois-ci', 'This month') },
+  { id: 'older', label: tr('Plus ancien', 'Older') },
+] as const))
 export type DateGroupId = (typeof DATE_GROUPS)[number]['id']
 
 /**
@@ -71,16 +72,16 @@ export function groupByDate<T>(items: T[], at: (item: T) => number, now = new Da
     .filter(g => g.items.length > 0)
 }
 
-export const timeAgo = (unix: number) => new Date(unix * 1000).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+export const timeAgo = (unix: number) => new Date(unix * 1000).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })
 
 /** Couleur de chaque catégorie dans les graphes (teintes distinctes, lisibles en clair comme en sombre). */
 export const CATEGORY_COLOR: Record<string, string> = Object.fromEntries(
   CATEGORIES.map(c => [c, `var(--cat-${c})`]),
 )
-export const hhmm = (unix: number) => new Date(unix * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+export const hhmm = (unix: number) => new Date(unix * 1000).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 
 /** Cadences d'enregistrement proposées au parent (doivent rester égales à store.SyncChoices côté serveur). */
-export const SYNC_CHOICES = [
-  { sec: 10, hint: 'blocage plus réactif' },
-  { sec: 30, hint: 'moins de trafic réseau' },
-] as const
+export const SYNC_CHOICES = lazy(() => ([
+  { sec: 10, hint: tr('blocage plus réactif', 'more reactive blocking') },
+  { sec: 30, hint: tr('moins de trafic réseau', 'less network traffic') },
+] as const))

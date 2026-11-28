@@ -3,10 +3,10 @@
 export type Mode = 'parent' | 'kid'
 
 const LS = {
-  server: 'monitor.server',
-  mode: 'monitor.mode',
-  parentToken: 'monitor.parentToken',
-  deviceToken: 'monitor.deviceToken',
+  server: 'seuranta.server',
+  mode: 'seuranta.mode',
+  parentToken: 'seuranta.parentToken',
+  deviceToken: 'seuranta.deviceToken',
 } as const
 
 export const store = {

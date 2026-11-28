@@ -1,4 +1,5 @@
 import { api, store } from '@/lib/api'
+import { tr } from '@/lib/i18n'
 
 /**
  * Passkeys (WebAuthn) côté appareil enfant. On s'appuie sur les helpers « JSON » du navigateur
@@ -21,8 +22,8 @@ const pk = () => PublicKeyCredential as unknown as PkStatic
 /** Traduit les refus du navigateur (annulation, aucun passkey…) en message lisible. */
 function explain(e: unknown): Error {
   const name = (e as { name?: string }).name
-  if (name === 'NotAllowedError') return new Error('Opération annulée ou aucun passkey disponible sur cet appareil')
-  if (name === 'InvalidStateError') return new Error('Cet appareil a déjà un passkey')
+  if (name === 'NotAllowedError') return new Error(tr('Opération annulée ou aucun passkey disponible sur cet appareil', 'Cancelled, or no passkey available on this device'))
+  if (name === 'InvalidStateError') return new Error(tr('Cet appareil a déjà un passkey', 'This device already has a passkey'))
   return e instanceof Error ? e : new Error(String(e))
 }
 
@@ -33,7 +34,7 @@ export async function createPasskey(): Promise<void> {
   try {
     cred = await navigator.credentials.create({ publicKey: pk().parseCreationOptionsFromJSON((options as { publicKey: Json }).publicKey) })
   } catch (e) { throw explain(e) }
-  if (!cred) throw new Error('Aucun passkey créé')
+  if (!cred) throw new Error(tr('Aucun passkey créé', 'No passkey created'))
   await api.passkeyFinish(sid, (cred as unknown as WithToJSON).toJSON())
 }
 
@@ -43,7 +44,7 @@ export async function getPasskeyAssertion(options: unknown): Promise<Json> {
   try {
     cred = await navigator.credentials.get({ publicKey: pk().parseRequestOptionsFromJSON((options as { publicKey: Json }).publicKey) })
   } catch (e) { throw explain(e) }
-  if (!cred) throw new Error('Aucun passkey utilisé')
+  if (!cred) throw new Error(tr('Aucun passkey utilisé', 'No passkey used'))
   return (cred as unknown as WithToJSON).toJSON()
 }
 
@@ -54,7 +55,7 @@ export async function loginWithPasskey(): Promise<string> {
   try {
     cred = await navigator.credentials.get({ publicKey: pk().parseRequestOptionsFromJSON((options as { publicKey: Json }).publicKey) })
   } catch (e) { throw explain(e) }
-  if (!cred) throw new Error('Aucun passkey utilisé')
+  if (!cred) throw new Error(tr('Aucun passkey utilisé', 'No passkey used'))
   const { token } = await api.pairPasskeyFinish(sid, (cred as unknown as WithToJSON).toJSON())
   store.deviceToken = token
   return token

@@ -1,19 +1,20 @@
 import { useState } from 'react'
+import { lazy, tr } from '@/lib/i18n'
 
-const KEY = 'monitor.refreshMs'
+const KEY = 'seuranta.refreshMs'
 
 /**
  * Choix d'actualisation. Le mode Live (1 s) demande aussi au serveur de faire envoyer une mesure
  * à l'agent chaque seconde (?live=1) : sans cela, rafraîchir sous 10 s n'afficherait rien de nouveau.
  */
-export const REFRESH_OPTIONS = [
+export const REFRESH_OPTIONS = lazy(() => ([
   { ms: 1_000, label: 'Live (1 s)' },
   { ms: 10_000, label: '10 s' },
   { ms: 30_000, label: '30 s' },
   { ms: 60_000, label: '1 min' },
   { ms: 300_000, label: '5 min' },
-  { ms: 0, label: 'Manuel' },
-] as const
+  { ms: 0, label: tr('Manuel', 'Manual') },
+] as const))
 
 const DEFAULT_MS = 10_000
 

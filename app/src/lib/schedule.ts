@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n'
 /**
  * Horaires de nuit (coucher / lever) : semaine et week-end. Miroir exact de internal/api/bedtime.go.
  *
@@ -80,8 +81,8 @@ export function nightInfo(c: BedConfig, now: Date): NightInfo {
 
 /** Résumé court pour les fiches : « 21:30 → 07:00 » ou « 21:30 → 07:00 · week-end 23:00 → 09:00 ». */
 export function bedSummary(c: BedConfig) {
-  const base = nightLength(c.bedStart, c.bedEnd) > 0 ? `${c.bedStart} → ${c.bedEnd}` : 'aucune nuit'
+  const base = nightLength(c.bedStart, c.bedEnd) > 0 ? `${c.bedStart} → ${c.bedEnd}` : tr('aucune nuit', 'no night')
   if (!hasWeekendBed(c)) return base
-  const we = nightLength(c.bedWeStart!, c.bedWeEnd!) > 0 ? `${c.bedWeStart} → ${c.bedWeEnd}` : 'aucune nuit'
+  const we = nightLength(c.bedWeStart!, c.bedWeEnd!) > 0 ? `${c.bedWeStart} → ${c.bedWeEnd}` : tr('aucune nuit', 'no night')
   return `${base} · week-end ${we}`
 }

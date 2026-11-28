@@ -3,6 +3,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { store } from '@/lib/api'
 import { clearIconCache } from '@/lib/appIcons'
 import { ensureServer } from '@/lib/launch'
+import { useLang } from '@/lib/i18n'
 import { clearPollCache } from '@/lib/usePoll'
 import Connect from '@/pages/Connect'
 import Dashboard from '@/pages/Dashboard'
@@ -11,6 +12,7 @@ import Login from '@/pages/Login'
 
 /** Routage minimal par état : pas de router, 4 écrans suffisent. */
 export default function App() {
+  useLang() // la langue change : tout l'écran se redessine, quel que soit l'écran
   const [, bump] = useState(0)
   const refresh = () => bump(n => n + 1)
   // Démarrage de secours du serveur (réglage « Serveur » → option), seulement côté parent : l'écran enfant ne lance jamais le serveur.

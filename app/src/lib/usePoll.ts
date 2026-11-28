@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-const CACHE_PREFIX = 'monitor.cache.'
+const CACHE_PREFIX = 'seuranta.cache.'
 
 // Cache mémoire + localStorage : au retour sur un onglet, au changement d'enfant ou au
 // redémarrage de l'app, l'écran affiche tout de suite la dernière valeur connue (marquée

@@ -13,7 +13,7 @@ import { api } from '@/lib/api'
  * « inexistante » : on réessaie, au plus toutes les RETRY_MS, tant que l'écran l'affiche.
  */
 
-const LS_KEY = 'monitor.icons'
+const LS_KEY = 'seuranta.icons'
 const MAX_KEPT = 300 // bornes du stockage (≈ 4 Ko base64 par icône → ~1,2 Mo au pire)
 const RETRY_MS = 30_000
 const BATCH = 50 // ≤ plafond serveur (maxIconQuery)

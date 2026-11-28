@@ -1,9 +1,9 @@
 /**
- * Lancement d'applications depuis l'écran enfant. Ne fonctionne que dans l'application Monitor (Tauri) : un navigateur
+ * Lancement d'applications depuis l'écran enfant. Ne fonctionne que dans l'application Seuranta (Tauri) : un navigateur
  * ne peut pas lancer de programme. Le garde-fou est dans src-tauri (chemin absolu, .exe existant, hors liste interdite).
  */
 
-/** Vrai si l'écran tourne dans l'application Monitor (et non dans un navigateur de développement). */
+/** Vrai si l'écran tourne dans l'application Seuranta (et non dans un navigateur de développement). */
 export const canLaunch = () => typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window
 
 /** Demande à l'application de lancer l'exécutable ; rejette avec un message lisible si c'est refusé ou impossible. */
@@ -46,8 +46,8 @@ export async function serverService(action: 'install' | 'uninstall' | 'start' | 
   }
 }
 
-const AUTO_KEY = 'monitor.autoServer'
-const PATH_KEY = 'monitor.serverPath'
+const AUTO_KEY = 'seuranta.autoServer'
+const PATH_KEY = 'seuranta.serverPath'
 export const autoServer = {
   get enabled() { try { return localStorage.getItem(AUTO_KEY) === '1' } catch { return false } },
   set enabled(v: boolean) { try { localStorage.setItem(AUTO_KEY, v ? '1' : '0') } catch { /* réglage non mémorisé */ } },
@@ -57,7 +57,7 @@ export const autoServer = {
 
 /**
  * Démarrage de SECOURS : à l'ouverture de l'app parent, si le réglage est actif et que le serveur ne répond pas,
- * on le lance (sans service, sans élévation). Sans effet hors de l'application Monitor.
+ * on le lance (sans service, sans élévation). Sans effet hors de l'application Seuranta.
  */
 export async function ensureServer(serverUrl: string): Promise<void> {
   if (!canLaunch() || !autoServer.enabled) return
@@ -69,13 +69,13 @@ export async function ensureServer(serverUrl: string): Promise<void> {
   try { await invoke('server_spawn', { path: autoServer.path || null }) } catch { /* l'écran de connexion affichera « serveur injoignable » */ }
 }
 
-/** Chemin par défaut du serveur (C:/ProgramData/Monitor/monitor-server.exe). */
+/** Chemin par défaut du serveur (C:/ProgramData/Seuranta/seuranta-server.exe). */
 export async function serverDefaultPath(): Promise<string> {
   const { invoke } = await import('@tauri-apps/api/core')
   return invoke<string>('server_default_path')
 }
 
-/** Boîte « Ouvrir un fichier » de Windows pour choisir monitor-server.exe ; null si annulé. */
+/** Boîte « Ouvrir un fichier » de Windows pour choisir seuranta-server.exe ; null si annulé. */
 export async function pickServerFile(start: string): Promise<string | null> {
   const { invoke } = await import('@tauri-apps/api/core')
   return invoke<string | null>('pick_server_file', { start })

@@ -6,7 +6,7 @@ import { useSyncExternalStore } from 'react'
  * IMPORTANT : les écrans historiques ne sont pas encore tous traduits ; la navigation et les écrans récents le sont.
  */
 export type Lang = 'fr' | 'en'
-const KEY = 'monitor.lang'
+const KEY = 'seuranta.lang'
 const listeners = new Set<() => void>()
 
 function initial(): Lang {
@@ -33,4 +33,21 @@ export const locale = () => (current === 'en' ? 'en-GB' : 'fr-FR')
 /** À appeler dans un composant pour qu'il se redessine quand la langue change. */
 export function useLang(): Lang {
   return useSyncExternalStore(f => { listeners.add(f); return () => { listeners.delete(f) } }, () => current)
+}
+
+/**
+ * Constante de module dont les textes dépendent de la langue : `lazy(() => [...])` se comporte comme le tableau / l'objet
+ * mais le recalcule à chaque lecture, donc `tr()` suit la langue courante (une constante évaluée une seule fois, au
+ * chargement du module, resterait figée dans la langue du démarrage).
+ */
+export function lazy<T extends object>(make: () => T): T {
+  return new Proxy({} as T, {
+    get: (_t, prop) => Reflect.get(make(), prop),
+    has: (_t, prop) => Reflect.has(make(), prop),
+    ownKeys: () => Reflect.ownKeys(make()),
+    getOwnPropertyDescriptor: (_t, prop) => {
+      const d = Reflect.getOwnPropertyDescriptor(make(), prop)
+      return d ? { ...d, configurable: true } : undefined
+    },
+  })
 }
