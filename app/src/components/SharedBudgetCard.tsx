@@ -9,9 +9,10 @@ import { Switch } from '@/components/ui/switch'
 import { api, type SharedBudget } from '@/lib/api'
 import { CATEGORIES, fmtDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 const MINUTES = [30, 45, 60, 90, 120, 150, 180, 240, 300, 360]
-const fmtMin = (m: number) => (m === 0 ? 'Les mêmes que la semaine' : fmtDuration(m * 60))
+const fmtMin = (m: number) => (m === 0 ? tr('Les mêmes que la semaine', 'Same as weekdays') : fmtDuration(m * 60))
 type Draft = Pick<SharedBudget, 'enabled' | 'categories' | 'minutes' | 'weekendMinutes'>
 const pick = (b: SharedBudget): Draft => ({ enabled: b.enabled, categories: b.categories, minutes: b.minutes || 120, weekendMinutes: b.weekendMinutes })
 
@@ -42,7 +43,7 @@ export default function SharedBudgetCard({ childId, name }: { childId: number; n
   const toggle = (c: string) => setDraft(d => d && ({ ...d, categories: d.categories.includes(c) ? d.categories.filter(x => x !== c) : [...d.categories, c] }))
   const save = async () => {
     setSaving(true)
-    try { apply(await api.setSharedBudget(childId, draft)); toast.success('Quota partagé enregistré') } catch (e) { toast.error((e as Error).message) }
+    try { apply(await api.setSharedBudget(childId, draft)); toast.success(tr('Quota partagé enregistré', 'Shared quota saved')) } catch (e) { toast.error((e as Error).message) }
     setSaving(false)
   }
   const pct = saved.enabled && saved.todayMin > 0 ? Math.min(100, Math.round((saved.usedSec / (saved.todayMin * 60)) * 100)) : 0
@@ -50,16 +51,16 @@ export default function SharedBudgetCard({ childId, name }: { childId: number; n
   return (
     <Card>
       <CardHeader>
-        <Title icon={Layers}>Quota partagé · {name}</Title>
-        <CardDescription>Un budget total pour plusieurs catégories : {name} le répartit comme il veut. S’ajoute aux quotas par catégorie (le plus strict gagne). Désactivé les jours libres du calendrier.</CardDescription>
+        <Title icon={Layers}>{tr(`Quota partagé · ${name}`, `Shared quota · ${name}`)}</Title>
+        <CardDescription>{tr(`Un budget total pour plusieurs catégories : ${name} le répartit comme il veut. S’ajoute aux quotas par catégorie (le plus strict gagne). Désactivé les jours libres du calendrier.`, `A total budget for several categories: ${name} splits it as they like. Added to the per-category quotas (the strictest wins). Off on free days of the calendar.`)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center gap-3">
-          <Switch checked={draft.enabled} aria-label="Activer le quota partagé" onCheckedChange={enabled => setDraft(d => d && ({ ...d, enabled }))} />
-          <span className="font-medium">Activer</span>
+          <Switch checked={draft.enabled} aria-label={tr('Activer le quota partagé', 'Turn on the shared quota')} onCheckedChange={enabled => setDraft(d => d && ({ ...d, enabled }))} />
+          <span className="font-medium">{tr('Activer', 'Turn on')}</span>
         </div>
         <div className={cn('space-y-3', !draft.enabled && 'opacity-50')}>
-          <div role="group" aria-label="Catégories partagées" className="flex flex-wrap gap-2">
+          <div role="group" aria-label={tr('Catégories partagées', 'Shared categories')} className="flex flex-wrap gap-2">
             {CATEGORIES.map(c => (
               <button key={c} type="button" disabled={!draft.enabled} aria-pressed={draft.categories.includes(c)} onClick={() => toggle(c)}
                 className={cn('flex items-center gap-2 border px-2.5 py-1.5 transition-colors disabled:cursor-not-allowed', draft.categories.includes(c) ? 'border-brand bg-brand/10' : 'hover:bg-accent/40')}>
@@ -68,20 +69,20 @@ export default function SharedBudgetCard({ childId, name }: { childId: number; n
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            <label className="flex items-center gap-2">Budget par jour<MinSelect aria="Budget par jour" disabled={!draft.enabled} value={draft.minutes} options={MINUTES} onChange={minutes => setDraft(d => d && ({ ...d, minutes }))} /></label>
-            <label className="flex items-center gap-2">Week-end<MinSelect aria="Budget du week-end" disabled={!draft.enabled} value={draft.weekendMinutes} options={[0, ...MINUTES]} onChange={weekendMinutes => setDraft(d => d && ({ ...d, weekendMinutes }))} /></label>
+            <label className="flex items-center gap-2">{tr('Budget par jour', 'Budget per day')}<MinSelect aria={tr('Budget par jour', 'Budget per day')} disabled={!draft.enabled} value={draft.minutes} options={MINUTES} onChange={minutes => setDraft(d => d && ({ ...d, minutes }))} /></label>
+            <label className="flex items-center gap-2">{tr('Week-end', 'Weekend')}<MinSelect aria={tr('Budget du week-end', 'Weekend budget')} disabled={!draft.enabled} value={draft.weekendMinutes} options={[0, ...MINUTES]} onChange={weekendMinutes => setDraft(d => d && ({ ...d, weekendMinutes }))} /></label>
           </div>
-          {!valid && <p className="text-hot">Choisis au moins deux catégories à partager.</p>}
+          {!valid && <p className="text-hot">{tr('Choisis au moins deux catégories à partager.', 'Choose at least two categories to share.')}</p>}
         </div>
         {saved.enabled && saved.todayMin > 0 && (
           <div className="space-y-1">
-            <div className="flex justify-between text-muted-foreground"><span>Aujourd’hui</span><span className="tabular-nums">{fmtDuration(saved.usedSec)} / {fmtDuration(saved.todayMin * 60)}</span></div>
+            <div className="flex justify-between text-muted-foreground"><span>{tr('Aujourd’hui', 'Today')}</span><span className="tabular-nums">{fmtDuration(saved.usedSec)} / {fmtDuration(saved.todayMin * 60)}</span></div>
             <div className="h-1.5 w-full bg-muted"><div className="h-full bg-brand" style={{ width: `${pct}%` }} /></div>
           </div>
         )}
         <div className="flex items-center justify-end gap-2">
-          <Button variant="ghost" disabled={!dirty || saving} onClick={() => setDraft(pick(saved))}><RotateCcw />Annuler</Button>
-          <Button disabled={!dirty || !valid || saving} onClick={save}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
+          <Button variant="ghost" disabled={!dirty || saving} onClick={() => setDraft(pick(saved))}><RotateCcw />{tr('Annuler', 'Cancel')}</Button>
+          <Button disabled={!dirty || !valid || saving} onClick={save}>{saving ? 'Enregistrement…' : tr('Enregistrer', 'Save')}</Button>
         </div>
       </CardContent>
     </Card>

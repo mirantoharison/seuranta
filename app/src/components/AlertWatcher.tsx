@@ -9,7 +9,7 @@ import { usePoll } from '@/lib/usePoll'
 import { cn } from '@/lib/utils'
 
 const POLL_MS = 3_000 // doit rester < alertWait de l'agent (cmd/agent/alert_windows.go) : il laisse 2 lectures avant sa fenêtre de secours
-const SEEN_KEY = 'monitor.kid-alert-seen'
+const SEEN_KEY = 'seuranta.kid-alert-seen'
 
 const KIND: Record<KidAlert['kind'], { icon: LucideIcon; tone: string }> = {
   warn: { icon: TriangleAlert, tone: 'text-warn' },

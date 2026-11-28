@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch'
 import { api, type BreakCfg, type InsightCfg } from '@/lib/api'
 import { fmtDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 function NumSelect({ value, options, format, onChange, aria, disabled }: { value: number; options: number[]; format: (n: number) => string; onChange: (n: number) => void; aria: string; disabled?: boolean }) {
   const all = options.includes(value) ? options : [...options, value].sort((a, b) => a - b)
@@ -39,8 +40,8 @@ function useCfg<T>(load: () => Promise<T>, save: (v: T) => Promise<T>, deps: unk
 function SaveRow({ dirty, saving, onReset, onSave }: { dirty: boolean; saving: boolean; onReset: () => void; onSave: () => void }) {
   return (
     <div className="flex items-center justify-end gap-2">
-      <Button variant="ghost" disabled={!dirty || saving} onClick={onReset}><RotateCcw />Annuler</Button>
-      <Button disabled={!dirty || saving} onClick={onSave}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
+      <Button variant="ghost" disabled={!dirty || saving} onClick={onReset}><RotateCcw />{tr('Annuler', 'Cancel')}</Button>
+      <Button disabled={!dirty || saving} onClick={onSave}>{saving ? 'Enregistrement…' : tr('Enregistrer', 'Save')}</Button>
     </div>
   )
 }
@@ -53,18 +54,18 @@ export function BreakCard({ childId, name }: { childId: number; name: string }) 
     <Card>
       <CardHeader>
         <Title icon={Coffee}>Rappel de pause · {name}</Title>
-        <CardDescription>Après un long moment d’utilisation continue, {name} reçoit une alerte douce l’invitant à se lever. Rien n’est fermé ni verrouillé. S’arrêter assez longtemps remet le compteur à zéro.</CardDescription>
+        <CardDescription>{tr(`Après un long moment d’utilisation continue, ${name} reçoit une alerte douce l’invitant à se lever. Rien n’est fermé ni verrouillé. S’arrêter assez longtemps remet le compteur à zéro.`, `After a long stretch of continuous use, ${name} gets a gentle alert inviting them to get up. Nothing is closed or locked. Stopping long enough resets the counter to zero.`)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center gap-3">
-          <Switch checked={draft.enabled} aria-label="Activer le rappel de pause" onCheckedChange={enabled => setDraft(d => d && ({ ...d, enabled }))} />
-          <span className="font-medium">Activer</span>
+          <Switch checked={draft.enabled} aria-label={tr('Activer le rappel de pause', 'Turn on the break reminder')} onCheckedChange={enabled => setDraft(d => d && ({ ...d, enabled }))} />
+          <span className="font-medium">{tr('Activer', 'Turn on')}</span>
         </div>
         <div className={cn('flex flex-wrap items-center gap-x-6 gap-y-2', !draft.enabled && 'opacity-50')}>
-          <label className="flex items-center gap-2">Rappel après<NumSelect aria="Rappel après" disabled={!draft.enabled} value={draft.afterMin} options={[20, 30, 45, 60, 90, 120]} format={n => `${n} min`} onChange={afterMin => setDraft(d => d && ({ ...d, afterMin }))} /></label>
-          <label className="flex items-center gap-2">Une pause compte dès<NumSelect aria="Durée de pause" disabled={!draft.enabled} value={draft.breakMin} options={[2, 5, 10, 15]} format={n => `${n} min`} onChange={breakMin => setDraft(d => d && ({ ...d, breakMin }))} /></label>
+          <label className="flex items-center gap-2">{tr('Rappel après', 'Remind after')}<NumSelect aria={tr('Rappel après', 'Remind after')} disabled={!draft.enabled} value={draft.afterMin} options={[20, 30, 45, 60, 90, 120]} format={n => `${n} min`} onChange={afterMin => setDraft(d => d && ({ ...d, afterMin }))} /></label>
+          <label className="flex items-center gap-2">{tr('Une pause compte dès', 'A break counts from')}<NumSelect aria={tr('Durée de pause', 'Pause length')} disabled={!draft.enabled} value={draft.breakMin} options={[2, 5, 10, 15]} format={n => `${n} min`} onChange={breakMin => setDraft(d => d && ({ ...d, breakMin }))} /></label>
         </div>
-        <SaveRow dirty={dirty} saving={saving} onReset={reset} onSave={() => void commit('Rappel de pause enregistré')} />
+        <SaveRow dirty={dirty} saving={saving} onReset={reset} onSave={() => void commit(tr('Rappel de pause enregistré', 'Break reminder saved'))} />
       </CardContent>
     </Card>
   )
@@ -78,22 +79,22 @@ export function InsightsCard({ childId, name }: { childId: number; name: string 
     <Card>
       <CardHeader>
         <Title icon={Activity}>Alertes d’usage · {name}</Title>
-        <CardDescription>Le serveur note dans le journal d’activité (et dans le bilan) quand l’usage sort de l’ordinaire. {name} n’en est pas prévenu et rien n’est bloqué.</CardDescription>
+        <CardDescription>{tr(`Le serveur note dans le journal d’activité (et dans le bilan) quand l’usage sort de l’ordinaire. ${name} n’en est pas prévenu et rien n’est bloqué.`, `The server records in the activity log (and in the summary) when usage goes beyond the ordinary. ${name} is not told and nothing is blocked.`)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex items-center gap-3">
-          <Switch checked={draft.threshold} aria-label="Alerter au seuil journalier" onCheckedChange={threshold => setDraft(d => d && ({ ...d, threshold }))} />
-          <span className="font-medium">Seuil journalier</span>
+          <Switch checked={draft.threshold} aria-label={tr('Alerter au seuil journalier', 'Alert at the daily threshold')} onCheckedChange={threshold => setDraft(d => d && ({ ...d, threshold }))} />
+          <span className="font-medium">{tr('Seuil journalier', 'Daily threshold')}</span>
         </div>
         <div className={cn('flex flex-wrap items-center gap-x-6 gap-y-2', !draft.threshold && 'opacity-50')}>
-          <label className="flex items-center gap-2">Alerter à partir de<NumSelect aria="Seuil journalier" disabled={!draft.threshold} value={draft.dailyMin} options={[60, 120, 180, 240, 300, 360]} format={n => fmtDuration(n * 60)} onChange={dailyMin => setDraft(d => d && ({ ...d, dailyMin }))} /></label>
-          <label className="flex items-center gap-2">Série de jours<NumSelect aria="Série de jours" disabled={!draft.threshold} value={draft.streakDays} options={[0, 2, 3, 5, 7]} format={n => (n === 0 ? 'Pas d’alerte' : `${n} jours de suite`)} onChange={streakDays => setDraft(d => d && ({ ...d, streakDays }))} /></label>
+          <label className="flex items-center gap-2">{tr('Alerter à partir de', 'Alert from')}<NumSelect aria={tr('Seuil journalier', 'Daily threshold')} disabled={!draft.threshold} value={draft.dailyMin} options={[60, 120, 180, 240, 300, 360]} format={n => fmtDuration(n * 60)} onChange={dailyMin => setDraft(d => d && ({ ...d, dailyMin }))} /></label>
+          <label className="flex items-center gap-2">{tr('Série de jours', 'Streak of days')}<NumSelect aria={tr('Série de jours', 'Streak of days')} disabled={!draft.threshold} value={draft.streakDays} options={[0, 2, 3, 5, 7]} format={n => (n === 0 ? 'Pas d’alerte' : `${n} jours de suite`)} onChange={streakDays => setDraft(d => d && ({ ...d, streakDays }))} /></label>
         </div>
         <div className="flex items-center gap-3">
-          <Switch checked={draft.anomalies} aria-label="Détecter les anomalies" onCheckedChange={anomalies => setDraft(d => d && ({ ...d, anomalies }))} />
-          <span><span className="font-medium">Journées inhabituelles</span> <span className="text-muted-foreground">(au moins deux fois la moyenne des 14 derniers jours, ou usage de nuit alors qu’il n’y en a jamais)</span></span>
+          <Switch checked={draft.anomalies} aria-label={tr('Détecter les anomalies', 'Detect anomalies')} onCheckedChange={anomalies => setDraft(d => d && ({ ...d, anomalies }))} />
+          <span><span className="font-medium">{tr('Journées inhabituelles', 'Unusual days')}</span> <span className="text-muted-foreground">{tr('(au moins deux fois la moyenne des 14 derniers jours, ou usage de nuit alors qu’il n’y en a jamais)', '(at least twice the average of the last 14 days, or night use when there never is any)')}</span></span>
         </div>
-        <SaveRow dirty={dirty} saving={saving} onReset={reset} onSave={() => void commit('Alertes d’usage enregistrées')} />
+        <SaveRow dirty={dirty} saving={saving} onReset={reset} onSave={() => void commit(tr('Alertes d’usage enregistrées', 'Usage alerts saved'))} />
       </CardContent>
     </Card>
   )

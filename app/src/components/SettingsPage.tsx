@@ -13,7 +13,7 @@ import { Switch } from '@/components/ui/switch'
 import { autoServer, canLaunch, pickServerFile, serverDefaultPath, serverService, serverServiceStatus, type ServiceState } from '@/lib/launch'
 import { api, type Health, type MobileLink, type MobileState, type NotifyCfg, type NotifyState } from '@/lib/api'
 import { fmtDuration } from '@/lib/format'
-import { getLang, setLang, tr, useLang } from '@/lib/i18n'
+import { getLang, setLang, tr, useLang, locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 const err = (e: unknown) => toast.error((e as Error).message)
@@ -96,7 +96,7 @@ function NotifyCard() {
           ))}
         </div>
         {st.lastErr && <p className="text-xs text-destructive">{tr('Dernier envoi échoué : ', 'Last send failed: ')}{st.lastErr}</p>}
-        {st.lastOk && !st.lastErr && <p className="text-xs text-muted-foreground">{tr('Dernier envoi réussi à ', 'Last successful send at ')}{new Date(st.lastOk * 1000).toLocaleTimeString(tr('fr-FR', 'en-GB'))}</p>}
+        {st.lastOk && !st.lastErr && <p className="text-xs text-muted-foreground">{tr('Dernier envoi réussi à ', 'Last successful send at ')}{new Date(st.lastOk * 1000).toLocaleTimeString(locale())}</p>}
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={test}>{tr('Envoyer un essai', 'Send a test')}</Button>
           {dirty && <Button onClick={save}>{tr('Enregistrer', 'Save')}</Button>}
@@ -270,7 +270,7 @@ function ServerCard() {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        {!inApp && <p className="text-xs text-muted-foreground">{tr('La gestion du service n’est disponible que dans l’application Monitor, sur l’ordinateur qui héberge le serveur.', 'Service management is only available in the Monitor app, on the computer hosting the server.')}</p>}
+        {!inApp && <p className="text-xs text-muted-foreground">{tr('La gestion du service n’est disponible que dans l’application Seuranta, sur l’ordinateur qui héberge le serveur.', 'Service management is only available in the Seuranta app, on the computer hosting the server.')}</p>}
         {inApp && (
           <>
             <div className="flex flex-wrap items-center gap-2">
@@ -284,14 +284,14 @@ function ServerCard() {
             </div>
             <label className="flex items-center gap-3 text-sm"><Switch checked={lan} onCheckedChange={setLan} />{tr('Accessible depuis le réseau (PC des enfants, téléphone)', 'Reachable from the network (children’s PCs, phone)')}</label>
             <p className="text-xs text-muted-foreground">
-              {tr('Chaque action ouvre la demande d’identifiants administrateur de Windows. Le serveur doit être dans C:/ProgramData/Monitor (install.cmd -Role Server l’y copie) ; la base de données est conservée à la désinstallation. Installer un service remplace l’ancienne tâche planifiée « MonitorServer ».',
-                'Each action opens Windows’ administrator prompt. The server must be in C:/ProgramData/Monitor (install.cmd -Role Server copies it there); the database is kept on uninstall. Installing the service replaces the old “MonitorServer” scheduled task.')}
+              {tr('Chaque action ouvre la demande d’identifiants administrateur de Windows. Le serveur doit être dans C:/ProgramData/Seuranta (install.cmd -Role Server l’y copie) ; la base de données est conservée à la désinstallation. Installer un service remplace l’ancienne tâche planifiée « SeurantaServer ».',
+                'Each action opens Windows’ administrator prompt. The server must be in C:/ProgramData/Seuranta (install.cmd -Role Server copies it there); the database is kept on uninstall. Installing the service replaces the old “SeurantaServer” scheduled task.')}
             </p>
             <div className="space-y-2 border-t pt-3">
               <label className="flex items-center gap-3 text-sm"><Switch checked={auto} onCheckedChange={v => { setAuto(v); autoServer.enabled = v }} />{tr('Démarrage de secours : lancer le serveur à l’ouverture de cette app s’il ne répond pas', 'Fallback: start the server when this app opens if it does not respond')}</label>
               {auto && (
                 <div className="space-y-1.5">
-                  <Label htmlFor="srv-path">{tr('Chemin de monitor-server.exe', 'Path to monitor-server.exe')}</Label>
+                  <Label htmlFor="srv-path">{tr('Chemin de seuranta-server.exe', 'Path to seuranta-server.exe')}</Label>
                   <div className="flex max-w-xl items-center gap-2">
                     <Input id="srv-path" value={path} onChange={e => setServerPath(e.target.value)} />
                     <Button variant="outline" onClick={() => void browse()}><FolderOpen />{tr('Parcourir…', 'Browse…')}</Button>
@@ -317,7 +317,7 @@ function LanguageCard() {
         <div className="flex gap-2">
           {(['fr', 'en'] as const).map(l => { const Flag = FLAG[l]; return <Button key={l} variant={lang === l ? 'default' : 'outline'} onClick={() => setLang(l)}><Flag />{l === 'fr' ? 'Français' : 'English'}</Button> })}
         </div>
-        <p className="text-xs text-muted-foreground">{getLang() === 'en' ? 'Navigation, settings and the newest screens are translated; older screens are still French for now.' : 'La navigation, les réglages et les écrans récents sont traduits ; les écrans plus anciens restent en français pour l’instant.'}</p>
+        <p className="text-xs text-muted-foreground">{getLang() === 'en' ? 'The interface is translated into French and English; messages sent by the server and the agent (alerts, errors) remain in French.' : 'L’interface est traduite en français et en anglais ; les messages envoyés par le serveur et l’agent (alertes, erreurs) restent en français.'}</p>
       </CardContent>
     </Card>
   )

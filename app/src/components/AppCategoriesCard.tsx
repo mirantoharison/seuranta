@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api, type KnownApp } from '@/lib/api'
 import { CATEGORIES } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 
 /**
  * Reclassement manuel : ranger une application dans une autre catégorie que celle devinée par le serveur
@@ -45,10 +46,8 @@ export default function AppCategoriesCard({ childId, name }: { childId: number; 
   return (
     <Card>
       <CardHeader>
-        <Title icon={Shapes}>Reclasser une application · {name}</Title>
-        <CardDescription>
-          Change la catégorie d’une application (donc ses limites). Ne s’applique qu’au temps compté à partir de maintenant : l’historique ne change pas.
-        </CardDescription>
+        <Title icon={Shapes}>{tr(`Reclasser une application · ${name}`, `Re-file an application · ${name}`)}</Title>
+        <CardDescription>{tr('Change la catégorie d’une application (donc ses limites). Ne s’applique qu’au temps compté à partir de maintenant : l’historique ne change pas.', 'Changes an application’s category (and so its limits). Only applies to time counted from now on: history does not change.')}{' '}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {entries.length > 0 && (
@@ -58,19 +57,19 @@ export default function AppCategoriesCard({ childId, name }: { childId: number; 
                 <AppIcon exe={exe} />
                 <span className="flex-1 truncate font-mono font-medium">{fileOf(exe)}</span>
                 <Select value={cat} onValueChange={v => { if (v) void set(exe, v) }}>
-                  <SelectTrigger className="w-48 text-xs" aria-label={`Catégorie de ${fileOf(exe)}`}>
+                  <SelectTrigger className="w-48 text-xs" aria-label={tr(`Catégorie de ${fileOf(exe)}`, `Category of ${fileOf(exe)}`)}>
                     <SelectValue><CatIcon cat={cat} />{label(cat)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent alignItemWithTrigger={false}>
                     {CATEGORIES.map(c => <SelectItem key={c} value={c} className="text-xs"><CatIcon cat={c} />{label(c)}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <Button variant="ghost" size="icon-sm" aria-label={`Retirer le reclassement de ${fileOf(exe)}`} onClick={() => void set(exe, '')}><X /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label={tr(`Retirer le reclassement de ${fileOf(exe)}`, `Remove the re-filing of ${fileOf(exe)}`)} onClick={() => void set(exe, '')}><X /></Button>
               </li>
             ))}
           </ul>
         )}
-        <AppPicker apps={known} selected={Object.keys(cats)} onOpen={loadKnown} onPick={pick} checkedLabel="déjà reclassée" />
+        <AppPicker apps={known} selected={Object.keys(cats)} onOpen={loadKnown} onPick={pick} checkedLabel={tr('déjà reclassée', 'already filed')} />
       </CardContent>
     </Card>
   )

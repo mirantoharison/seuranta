@@ -13,6 +13,7 @@ import { CATEGORY_LABEL, fmtDuration } from '@/lib/format'
 import { bedSummary } from '@/lib/schedule'
 import { usePoll } from '@/lib/usePoll'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 const err = (e: unknown) => toast.error((e as Error).message)
 
@@ -22,7 +23,7 @@ function liveBadge(live?: Live) {
     case 'counting': return { dot: 'bg-ok', text: `En cours${live.category ? ` · ${CATEGORY_LABEL[live.category] ?? live.category}` : ''}` }
     case 'paused': return { dot: 'bg-warn', text: 'En pause' }
     case 'offline': return { dot: 'bg-hot', text: 'Hors-ligne' }
-    default: return { dot: 'bg-muted-foreground', text: 'Aucune mesure' }
+    default: return { dot: 'bg-muted-foreground', text: tr('Aucune mesure', 'No sample') }
   }
 }
 
@@ -57,27 +58,27 @@ function ChildCard({ child, onEdit }: { child: Child; onEdit: () => void }) {
             <CardTitle className="truncate text-lg">{child.name}</CardTitle>
             <div className="mt-1 flex items-center gap-1.5 text-muted-foreground"><span className={cn('size-2 rounded-full', live.dot)} aria-hidden />{live.text}</div>
           </div>
-          <Button variant="outline" size="sm" onClick={onEdit}><Pencil />Modifier</Button>
+          <Button variant="outline" size="sm" onClick={onEdit}><Pencil />{tr('Modifier', 'Edit')}</Button>
         </div>
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="grid grid-cols-3 gap-3">
-          <Info icon={Timer} label="Aujourd’hui" value={today === null ? '…' : fmtDuration(today)} />
-          <Info icon={Hourglass} label={tight ? `Reste · ${CATEGORY_LABEL[tight.category]}` : 'Reste'} value={tight ? fmtDuration(tight.remainingSec ?? 0) : o ? 'Illimité' : '…'} />
-          <Info icon={BedDouble} label="Coucher" value={bedSummary(child)} />
+          <Info icon={Timer} label={tr('Aujourd’hui', 'Today')} value={today === null ? '…' : fmtDuration(today)} />
+          <Info icon={Hourglass} label={tight ? `Reste · ${CATEGORY_LABEL[tight.category]}` : 'Reste'} value={tight ? fmtDuration(tight.remainingSec ?? 0) : o ? tr('Illimité', 'Unlimited') : '…'} />
+          <Info icon={BedDouble} label={tr('Coucher', 'Bedtime')} value={bedSummary(child)} />
         </div>
         {(child.limitsWe || (child.bedWeStart && child.bedWeEnd)) && (
           <div className="flex items-center gap-1.5 text-muted-foreground">
             <CalendarRange className="size-3.5 shrink-0" aria-hidden />
-            <span className="inline-block first-letter:uppercase">{[child.limitsWe && 'quotas', child.bedWeStart && child.bedWeEnd && 'nuits'].filter(Boolean).join(' et ')} différents le week-end</span>
+            <span className="inline-block first-letter:uppercase">{[child.limitsWe && tr('quotas', 'quotas'), child.bedWeStart && child.bedWeEnd && tr('nuits', 'nights')].filter(Boolean).join(tr(' et ', ' and '))} {tr('différents le week-end', 'different on weekends')}</span>
           </div>
         )}
         {/* Modes de connexion configurés : un coup d'œil, le détail est dans « Modifier ». */}
         <div className="flex flex-wrap items-center gap-2 border-t pt-3 text-muted-foreground">
-          <span>Connexion :</span>
-          <span className="flex items-center gap-1 text-foreground"><Hash className="size-3.5" aria-hidden />Code</span>
-          <span className={cn('flex items-center gap-1', auth.data?.totp ? 'text-foreground' : 'opacity-50')}><ShieldCheck className="size-3.5" aria-hidden />Authentificateur{auth.data?.totp ? '' : ' (non configuré)'}</span>
-          <span className={cn('flex items-center gap-1', auth.data?.passkeys ? 'text-foreground' : 'opacity-50')}><Fingerprint className="size-3.5" aria-hidden />Passkey{auth.data?.passkeys ? ` ×${auth.data.passkeys}` : ' (aucun)'}</span>
+          <span>{tr('Connexion :', 'Sign-in:')}</span>
+          <span className="flex items-center gap-1 text-foreground"><Hash className="size-3.5" aria-hidden />{tr('Code', 'Code')}</span>
+          <span className={cn('flex items-center gap-1', auth.data?.totp ? 'text-foreground' : 'opacity-50')}><ShieldCheck className="size-3.5" aria-hidden />Authentificateur{auth.data?.totp ? '' : tr(' (non configuré)', '(not set up)')}</span>
+          <span className={cn('flex items-center gap-1', auth.data?.passkeys ? 'text-foreground' : 'opacity-50')}><Fingerprint className="size-3.5" aria-hidden />Passkey{auth.data?.passkeys ? ` ×${auth.data.passkeys}` : tr(' (aucun)', ' (none)')}</span>
         </div>
       </CardContent>
     </Card>
@@ -101,11 +102,11 @@ export default function ChildrenPage({ list, onChange }: { list: Child[]; onChan
   return (
     <div className="space-y-4">
       <div className="flex justify-end">
-        <Button size="sm" onClick={openAdd}><Plus />Ajouter</Button>
+        <Button size="sm" onClick={openAdd}><Plus />{tr('Ajouter', 'Add')}</Button>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         {list.map(c => <ChildCard key={c.id} child={c} onEdit={() => setEditingId(c.id)} />)}
-        {list.length === 0 && <p className="text-muted-foreground">Aucun enfant pour le moment : clique sur « Ajouter ».</p>}
+        {list.length === 0 && <p className="text-muted-foreground">{tr('Aucun enfant pour le moment : clique sur « Ajouter ».', 'No child yet: click “Add”.')}</p>}
       </div>
 
       <ParentsCard />
@@ -115,13 +116,13 @@ export default function ChildrenPage({ list, onChange }: { list: Child[]; onChan
         <DialogContent>
           <form onSubmit={e => { e.preventDefault(); if (name.trim()) add() }} className="grid gap-4">
             <DialogHeader>
-              <DialogTitle>Ajouter un enfant</DialogTitle>
-              <DialogDescription>Son prénom suffit : l&apos;appareil se connecte ensuite avec un code.</DialogDescription>
+              <DialogTitle>{tr('Ajouter un enfant', 'Add a child')}</DialogTitle>
+              <DialogDescription>{tr('Son prénom suffit : l\'appareil se connecte ensuite avec un code.', 'Their first name is enough: the device then signs in with a code.')}</DialogDescription>
             </DialogHeader>
-            <Input autoFocus value={name} maxLength={40} onChange={e => setName(e.target.value)} placeholder="Prénom" aria-label="Prénom" />
+            <Input autoFocus value={name} maxLength={40} onChange={e => setName(e.target.value)} placeholder={tr('Prénom', 'First name')} aria-label={tr('Prénom', 'First name')} />
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setAdding(false)}>Annuler</Button>
-              <Button type="submit" disabled={!name.trim()}>Ajouter</Button>
+              <Button type="button" variant="outline" onClick={() => setAdding(false)}>{tr('Annuler', 'Cancel')}</Button>
+              <Button type="submit" disabled={!name.trim()}>{tr('Ajouter', 'Add')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

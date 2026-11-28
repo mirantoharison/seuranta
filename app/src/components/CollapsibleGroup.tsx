@@ -11,7 +11,7 @@ export const DEFAULT_OPEN: Record<DateGroupId, boolean> = { today: true, yesterd
  * Seuls les choix explicites de l'utilisateur sont enregistrés : une tranche jamais touchée suit sa valeur par défaut.
  */
 export function useGroupState(scope: string) {
-  const key = `monitor.groups.${scope}`
+  const key = `seuranta.groups.${scope}`
   const [state, setState] = useState<Record<string, boolean>>(() => {
     try { return JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, boolean> } catch { return {} }
   })

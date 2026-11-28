@@ -87,8 +87,8 @@ export function NetGuardCard({ child }: { child: Child }) {
           </div>
         ))}
         <p className="text-xs text-muted-foreground">
-          {tr('À coller dans PowerShell ouvert en administrateur, depuis le dossier de Monitor sur le PC de l’enfant. La commande installe aussi l’agent protégé. Le jeton de l’enfant est dans la commande : ne la partage pas.',
-            'Paste into PowerShell opened as administrator, from the Monitor folder on the child’s PC. The command also installs the protected agent. The child’s token is in the command: do not share it.')}
+          {tr('À coller dans PowerShell ouvert en administrateur, depuis le dossier de Seuranta sur le PC de l’enfant. La commande installe aussi l’agent protégé. Le jeton de l’enfant est dans la commande : ne la partage pas.',
+            'Paste into PowerShell opened as administrator, from the Seuranta folder on the child’s PC. The command also installs the protected agent. The child’s token is in the command: do not share it.')}
         </p>
       </CardContent>
     </Card>
@@ -150,7 +150,7 @@ export function NetGuardKid() {
             </form>
           )}
         </div>
-        {!inApp && <p className="text-xs text-muted-foreground">{tr('Disponible uniquement dans l’application Monitor.', 'Only available in the Monitor app.')}</p>}
+        {!inApp && <p className="text-xs text-muted-foreground">{tr('Disponible uniquement dans l’application Seuranta.', 'Only available in the Seuranta app.')}</p>}
       </CardContent>
     </Card>
   )

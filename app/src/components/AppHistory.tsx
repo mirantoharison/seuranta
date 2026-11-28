@@ -10,17 +10,18 @@ import type { AppUsage, TitleUsage } from '@/lib/api'
 import { CATEGORY_COLOR, fmtDuration } from '@/lib/format'
 import { usePoll } from '@/lib/usePoll'
 import { cn } from '@/lib/utils'
+import { tr, lazy, locale } from '@/lib/i18n'
 
 const ALL = 'all'
 const PAGE_SIZES = [5, 10, 20] // l'API renvoie au plus 20 applications par jour
 
-const dayFmt = new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })
+const dayFmt = lazy(() => new Intl.DateTimeFormat(locale(), { weekday: 'short', day: 'numeric', month: 'short' }))
 
 /** « Aujourd'hui », « Hier », sinon « ven. 21 nov. » ; `today` = jour courant du serveur (2026-11-27). */
 function dayLabel(day: string, today: string) {
-  if (day === today) return "Aujourd'hui"
+  if (day === today) return tr('Aujourd\'hui', 'Today')
   const d = new Date(`${day}T12:00:00`), t = new Date(`${today}T12:00:00`)
-  if (Math.round((t.getTime() - d.getTime()) / 86_400_000) === 1) return 'Hier'
+  if (Math.round((t.getTime() - d.getTime()) / 86_400_000) === 1) return tr('Hier', 'Yesterday')
   return dayFmt.format(d)
 }
 
@@ -63,11 +64,11 @@ export default function AppHistory({ refreshMs, scope, loadDays, loadApps, loadT
     <div className="flex min-h-0 flex-1 flex-col">
       {/* Barre d'outils */}
       <div className="mb-3 flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="shrink-0 whitespace-nowrap text-sm font-bold">Applications ouvertes</h2>
+        <h2 className="shrink-0 whitespace-nowrap text-sm font-bold">{tr('Applications ouvertes', 'Open applications')}</h2>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <Button variant="outline" size="icon" className="h-7 w-7" aria-label="Jour précédent" title="Jour précédent" disabled={index < 0 || index >= list.length - 1} onClick={() => { setPicked(list[index + 1].day); setPage(1) }}><ChevronLeft className="size-3.5" /></Button>
+          <Button variant="outline" size="icon" className="h-7 w-7" aria-label={tr('Jour précédent', 'Previous day')} title={tr('Jour précédent', 'Previous day')} disabled={index < 0 || index >= list.length - 1} onClick={() => { setPicked(list[index + 1].day); setPage(1) }}><ChevronLeft className="size-3.5" /></Button>
           <Select value={day} onValueChange={v => { if (v) { setPicked(v); setPage(1) } }}>
-            <SelectTrigger size="sm" className="h-7 w-44 text-xs" aria-label="Jour">
+            <SelectTrigger size="sm" className="h-7 w-44 text-xs" aria-label={tr('Jour', 'Day')}>
               <SelectValue>{(v: string) => v ? dayLabel(v, today) : '…'}</SelectValue>
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} align="end" className="min-w-52">
@@ -78,22 +79,22 @@ export default function AppHistory({ refreshMs, scope, loadDays, loadApps, loadT
               ))}
             </SelectContent>
           </Select>
-          <Button variant="outline" size="icon" className="h-7 w-7" aria-label="Jour suivant" title="Jour suivant" disabled={index <= 0} onClick={() => { setPicked(list[index - 1].day); setPage(1) }}><ChevronRight className="size-3.5" /></Button>
+          <Button variant="outline" size="icon" className="h-7 w-7" aria-label={tr('Jour suivant', 'Next day')} title={tr('Jour suivant', 'Next day')} disabled={index <= 0} onClick={() => { setPicked(list[index - 1].day); setPage(1) }}><ChevronRight className="size-3.5" /></Button>
           <Select value={cat} onValueChange={v => { if (v) { setCat(v); setPage(1) } }}>
-            <SelectTrigger size="sm" className="h-7 w-44 text-xs" aria-label="Catégorie">
-              <SelectValue>{(v: string) => v === ALL ? 'Toutes les catégories' : label(v)}</SelectValue>
+            <SelectTrigger size="sm" className="h-7 w-44 text-xs" aria-label={tr('Catégorie', 'Category')}>
+              <SelectValue>{(v: string) => v === ALL ? tr('Toutes les catégories', 'All categories') : label(v)}</SelectValue>
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false} align="end">
-              <SelectItem value={ALL} className="text-xs">Toutes les catégories</SelectItem>
+              <SelectItem value={ALL} className="text-xs">{tr('Toutes les catégories', 'All categories')}</SelectItem>
               {cats.map(c => <SelectItem key={c} value={c} className="text-xs"><CatIcon cat={c} className="size-3.5" />{label(c)}</SelectItem>)}
             </SelectContent>
           </Select>
           <RefreshButton label="" onClick={() => { days.reload(); return apps.reload() }} />
-          <span className="text-[11px] text-muted-foreground">{rows.length} sur {filtered.length} application{filtered.length > 1 ? 's' : ''} · {fmtDuration(total)}</span>
+          <span className="text-[11px] text-muted-foreground">{tr(`${rows.length} sur ${filtered.length} application${filtered.length > 1 ? 's' : ''} · ${fmtDuration(total)}`, `${rows.length} of ${filtered.length} application${filtered.length > 1 ? 's' : ''} · ${fmtDuration(total)}`)}</span>
           <span className="flex items-center gap-1.5">
-          <Label htmlFor="page-size" className="mb-0 text-[11px] text-muted-foreground">Taille</Label>
+          <Label htmlFor="page-size" className="mb-0 text-[11px] text-muted-foreground">{tr('Taille', 'Size')}</Label>
           <Select value={String(pageSize)} onValueChange={v => { if (v) { setPageSize(Number(v)); setPage(1) } }}>
-            <SelectTrigger size="sm" className="h-7 w-16 text-xs" id="page-size" aria-label="Lignes par page"><SelectValue /></SelectTrigger>
+            <SelectTrigger size="sm" className="h-7 w-16 text-xs" id="page-size" aria-label={tr('Lignes par page', 'Rows per page')}><SelectValue /></SelectTrigger>
             <SelectContent alignItemWithTrigger={false} align="end">
               {PAGE_SIZES.map(n => <SelectItem key={n} value={String(n)} className="text-xs">{n}</SelectItem>)}
             </SelectContent>
@@ -109,11 +110,11 @@ export default function AppHistory({ refreshMs, scope, loadDays, loadApps, loadT
             <table className="w-full min-w-[560px] caption-bottom text-xs">
               <thead className="sticky top-0 z-10 bg-muted/80 backdrop-blur supports-[backdrop-filter]:bg-muted/60">
                 <tr className="border-b text-left text-muted-foreground">
-                  <th className="h-8 w-10 px-2 align-middle font-medium"><span className="sr-only">Application</span></th>
-                  <th className="h-8 px-2 align-middle font-medium">Application</th>
-                  <th className="h-8 whitespace-nowrap px-2 align-middle font-medium">Catégorie</th>
-                  <th className="h-8 whitespace-nowrap px-2 text-right align-middle font-medium">Durée</th>
-                  <th className="h-8 w-40 px-2 align-middle font-medium">Part</th>
+                  <th className="h-8 w-10 px-2 align-middle font-medium"><span className="sr-only">{tr('Application', 'Application')}</span></th>
+                  <th className="h-8 px-2 align-middle font-medium">{tr('Application', 'Application')}</th>
+                  <th className="h-8 whitespace-nowrap px-2 align-middle font-medium">{tr('Catégorie', 'Category')}</th>
+                  <th className="h-8 whitespace-nowrap px-2 text-right align-middle font-medium">{tr('Durée', 'Duration')}</th>
+                  <th className="h-8 w-40 px-2 align-middle font-medium">{tr('Part', 'Share')}</th>
                 </tr>
               </thead>
               <tbody className="[&_tr:last-child]:border-0">
@@ -130,7 +131,7 @@ export default function AppHistory({ refreshMs, scope, loadDays, loadApps, loadT
                             <div className="min-w-0">
                               <button type="button" aria-expanded={isOpen} onClick={e => { e.stopPropagation(); toggle(a.exe) }}
                                 className="block text-left font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">{a.exe}</button>
-                              <div className="text-[10px] text-muted-foreground">{isOpen ? 'Contenu ouvert ci-dessous' : 'Cliquer pour voir le contenu ouvert'}</div>
+                              <div className="text-[10px] text-muted-foreground">{isOpen ? tr('Contenu ouvert ci-dessous', 'Open content below') : tr('Cliquer pour voir le contenu ouvert', 'Click to see the open content')}</div>
                             </div>
                           </div>
                         </td>
@@ -159,8 +160,8 @@ export default function AppHistory({ refreshMs, scope, loadDays, loadApps, loadT
           <div className="flex h-full flex-col items-center justify-center py-6 text-center">
             <LayoutGrid className="mb-4 size-12 text-muted-foreground" aria-hidden />
             {cat !== ALL
-              ? <><p className="mb-4 text-xs text-muted-foreground">Aucune application de cette catégorie ce jour-là.</p><Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setCat(ALL); setPage(1) }}>Tout afficher</Button></>
-              : <p className="text-xs text-muted-foreground">{apps.data ? 'Aucune application ce jour-là.' : apps.error ?? 'Chargement…'}</p>}
+              ? <><p className="mb-4 text-xs text-muted-foreground">{tr('Aucune application de cette catégorie ce jour-là.', 'No application in this category that day.')}</p><Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => { setCat(ALL); setPage(1) }}>{tr('Tout afficher', 'Show all')}</Button></>
+              : <p className="text-xs text-muted-foreground">{apps.data ? tr('Aucune application ce jour-là.', 'No application that day.') : apps.error ?? tr('Chargement…', 'Loading…')}</p>}
           </div>
         )}
       </div>

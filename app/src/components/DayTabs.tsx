@@ -1,6 +1,7 @@
 import { CalendarDays, PartyPopper } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 export type DayTab = 'week' | 'weekend'
 
@@ -13,7 +14,7 @@ export default function DayTabs({ value, onChange, today, todayLabel, weekDays, 
 }) {
   const tabs = [
     { id: 'week' as const, name: 'Semaine', days: weekDays, icon: CalendarDays },
-    { id: 'weekend' as const, name: 'Week-end', days: weekendDays, icon: PartyPopper },
+    { id: 'weekend' as const, name: tr('Week-end', 'Weekend'), days: weekendDays, icon: PartyPopper },
   ]
   return (
     <div role="radiogroup" aria-label={ariaLabel} className="grid w-full max-w-xl grid-cols-1 gap-2 sm:grid-cols-2">

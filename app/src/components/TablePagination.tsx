@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n'
 // Pagination reprise de Nemo (client/src/components/ui-custom/TablePagination.tsx), sans i18n : libellés en français.
 import { ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -79,7 +80,7 @@ export function TablePagination({ page, totalPages, onPageChange, disabled = fal
         size="icon"
         onClick={() => go(current - 1)}
         disabled={disabled || current === 1}
-        aria-label={"Page précédente"}
+        aria-label={tr('Page précédente', 'Previous page')}
       >
         <ChevronLeft />
       </Button>
@@ -108,7 +109,7 @@ export function TablePagination({ page, totalPages, onPageChange, disabled = fal
         size="icon"
         onClick={() => go(current + 1)}
         disabled={disabled || current === total}
-        aria-label={"Page suivante"}
+        aria-label={tr('Page suivante', 'Next page')}
       >
         <ChevronRight />
       </Button>

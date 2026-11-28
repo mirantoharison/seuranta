@@ -4,8 +4,9 @@ import { Badge } from '@/components/ui/badge'
 import type { QuotaInfo } from '@/lib/api'
 import { fmtDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
-const fmtMin = (m: number) => (m > 0 ? fmtDuration(m * 60) : 'sans limite')
+const fmtMin = (m: number) => (m > 0 ? fmtDuration(m * 60) : tr('sans limite', 'no limit'))
 
 /**
  * Où en est le quota de la catégorie demandée : celui d'aujourd'hui (semaine ou week-end), ce qui est déjà
@@ -13,7 +14,7 @@ const fmtMin = (m: number) => (m > 0 ? fmtDuration(m * 60) : 'sans limite')
  * l'enfant et la liste des demandes du parent : tous deux décident avec les mêmes chiffres.
  * IMPORTANT : un temps accordé s'ajoute à AUJOURD'HUI seulement ; il ne change pas les quotas enregistrés.
  */
-export default function QuotaContext({ q, category, requestMin, ifGranted = 'Si accordé', className }: {
+export default function QuotaContext({ q, category, requestMin, ifGranted = tr('Si accordé', 'If granted'), className }: {
   q: QuotaInfo; category: string; className?: string
   /** Minutes demandées : ajoute la projection « après le temps demandé ». */
   requestMin?: number
@@ -30,9 +31,9 @@ export default function QuotaContext({ q, category, requestMin, ifGranted = 'Si 
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
         <Gauge className="size-3.5 shrink-0" aria-hidden />
         <span>
-          {label(category)} aujourd’hui : <span className="font-medium text-foreground tabular-nums">{fmtDuration(q.usedSec)}</span>
-          {cap > 0 ? <> sur <span className="font-medium text-foreground tabular-nums">{fmtDuration(cap * 60)}</span></> : ' · aucune limite'}
-          {q.extraMin > 0 && cap > 0 && ` (dont +${q.extraMin} min accordées)`}
+          {label(category)} {tr('aujourd’hui : ', 'today: ')}<span className="font-medium text-foreground tabular-nums">{fmtDuration(q.usedSec)}</span>
+          {cap > 0 ? <>{' '}{tr('sur', 'of')}{' '}<span className="font-medium text-foreground tabular-nums">{fmtDuration(cap * 60)}</span></> : ' · aucune limite'}
+          {q.extraMin > 0 && cap > 0 && tr(` (dont +${q.extraMin} min accordées)`, ` (of which +${q.extraMin} min granted)`)}
         </span>
         {q.weekendOn && <Badge variant="secondary">quota de {q.isWeekend ? 'week-end' : 'semaine'}</Badge>}
       </div>
@@ -45,7 +46,7 @@ export default function QuotaContext({ q, category, requestMin, ifGranted = 'Si 
               {' · '}reste <span className="font-medium text-foreground tabular-nums">{fmtDuration(leftAfter)}</span>
               <span className="tabular-nums"> (au lieu de {fmtDuration(leftNow)})</span>
             </span>
-          ) : <span>Aucune limite aujourd’hui : ces {requestMin} min ne changeraient rien.</span>}
+          ) : <span>{tr(`Aucune limite aujourd’hui : ces ${requestMin} min ne changeraient rien.`, `No limit today: these ${requestMin} min would change nothing.`)}</span>}
         </div>
       ) : null}
       {q.weekendOn && (

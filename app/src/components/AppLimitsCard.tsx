@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api, type AppLimitRow, type KnownApp } from '@/lib/api'
 import { fmtDuration } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 
 const CHOICES = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240]
 const DEFAULT_MIN = 30
@@ -36,10 +37,7 @@ export default function AppLimitsCard({ childId, name }: { childId: number; name
     <Card>
       <CardHeader>
         <Title icon={Hourglass}>Quota par application · {name}</Title>
-        <CardDescription>
-          Un plafond de temps par jour pour une application précise, en plus du quota de sa catégorie (le plus strict s’applique).
-          Ce que Monitor fait ensuite suit les règles de sa catégorie, mais l’enfant ne peut pas demander de temps en plus pour ce quota.
-        </CardDescription>
+        <CardDescription>{tr('Un plafond de temps par jour pour une application précise, en plus du quota de sa catégorie (le plus strict s’applique). Ce que Seuranta fait ensuite suit les règles de sa catégorie, mais l’enfant ne peut pas demander de temps en plus pour ce quota.', 'A daily time cap for one specific application, on top of its category quota (the strictest applies). What Seuranta does next follows its category’s rules, but the child cannot ask for more time for this quota.')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {rows.length > 0 && (
@@ -59,13 +57,13 @@ export default function AppLimitsCard({ childId, name }: { childId: number; name
                       {(CHOICES.includes(r.minutes) ? CHOICES : [...CHOICES, r.minutes].sort((a, b) => a - b)).map(m => <SelectItem key={m} value={String(m)} className="text-xs">{fmtMin(m)}</SelectItem>)}
                     </SelectContent>
                   </Select>
-                  <Button variant="ghost" size="icon-sm" aria-label={`Retirer le quota de ${fileOf(r.exe)}`} onClick={() => void set(r.exe, 0)}><X /></Button>
+                  <Button variant="ghost" size="icon-sm" aria-label={tr(`Retirer le quota de ${fileOf(r.exe)}`, `Remove the quota of ${fileOf(r.exe)}`)} onClick={() => void set(r.exe, 0)}><X /></Button>
                 </li>
               )
             })}
           </ul>
         )}
-        <AppPicker apps={known} selected={rows.map(r => r.exe)} onOpen={loadKnown} onPick={pick} checkedLabel="quota défini" />
+        <AppPicker apps={known} selected={rows.map(r => r.exe)} onOpen={loadKnown} onPick={pick} checkedLabel={tr('quota défini', 'quota set')} />
       </CardContent>
     </Card>
   )

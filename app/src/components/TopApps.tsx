@@ -8,6 +8,7 @@ import AppTitles from '@/components/AppTitles'
 import { api, type AppUsage } from '@/lib/api'
 import { CATEGORY_COLOR, fmtDuration } from '@/lib/format'
 import { canLaunch, launchApp } from '@/lib/launch'
+import { tr } from '@/lib/i18n'
 
 const TOP = 10
 
@@ -36,18 +37,18 @@ export default function TopApps({ apps, paths, blockedCats, locked }: {
 
   /** Pourquoi le bouton est inactif (vide = actif). */
   const why = (a: AppUsage) =>
-    !inApp ? 'Le lancement fonctionne dans l’application Monitor.'
-      : locked ? 'C’est l’heure de dormir.'
-        : blockedCats.has(a.category) ? `Tu as atteint ta limite en ${label(a.category)}.`
-          : !paths[a.exe] ? 'Chemin inconnu : l’agent ne l’a pas encore transmis.'
+    !inApp ? tr('Le lancement fonctionne dans l’application Seuranta.', 'Launching works in the Seuranta app.')
+      : locked ? tr('C’est l’heure de dormir.', 'It is bedtime.')
+        : blockedCats.has(a.category) ? tr(`Tu as atteint ta limite en ${label(a.category)}.`, `You reached your limit in ${label(a.category)}.`)
+          : !paths[a.exe] ? tr('Chemin inconnu : l’agent ne l’a pas encore transmis.', 'Unknown path: the agent has not sent it yet.')
             : ''
 
   if (top.length === 0) return null
   return (
     <Card>
       <CardHeader>
-        <Title icon={Trophy}>Tes applications préférées</Title>
-        <CardDescription>Les {top.length > 1 ? `${top.length} ` : ''}plus utilisées aujourd’hui. Lancer une application ne contourne pas tes limites.</CardDescription>
+        <Title icon={Trophy}>{tr('Tes applications préférées', 'Your favourite applications')}</Title>
+        <CardDescription>{tr(`Les ${top.length > 1 ? `${top.length} ` : ''}plus utilisées aujourd’hui. Lancer une application ne contourne pas tes limites.`, `The ${top.length > 1 ? `${top.length} ` : ''}most used today. Launching an application does not get around your limits.`)}</CardDescription>
       </CardHeader>
       <CardContent>
         <ol className="divide-y divide-foreground/15 border-y border-foreground/15">
@@ -64,7 +65,7 @@ export default function TopApps({ apps, paths, blockedCats, locked }: {
                   </div>
                   {/* Chemin de l'exécutable : ce que « Lancer » démarrera (rien de caché). */}
                   <div className="truncate text-[11px] text-muted-foreground" title={paths[a.exe] ?? 'Chemin non transmis par l’agent'}>
-                    {paths[a.exe] ?? 'Chemin inconnu (l’agent ne l’a pas encore transmis)'}
+                    {paths[a.exe] ?? tr('Chemin inconnu (l’agent ne l’a pas encore transmis)', 'Unknown path (the agent has not sent it yet)')}
                   </div>
                   <AppTitles exe={a.exe} load={api.myAppTitles} />
                   <div className="h-1.5 w-full bg-muted"><div className="h-full" style={{ width: `${(a.seconds / total) * 100}%`, background: CATEGORY_COLOR[a.category] }} /></div>
@@ -79,7 +80,7 @@ export default function TopApps({ apps, paths, blockedCats, locked }: {
             )
           })}
         </ol>
-        {!inApp && <p className="mt-3 text-muted-foreground">Les boutons « Lancer » sont actifs dans l’application Monitor installée sur ce PC.</p>}
+        {!inApp && <p className="mt-3 text-muted-foreground">{tr('Les boutons « Lancer » sont actifs dans l’application Seuranta installée sur ce PC.', 'The “Launch” buttons work in the Seuranta app installed on this PC.')}</p>}
       </CardContent>
     </Card>
   )

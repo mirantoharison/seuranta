@@ -12,6 +12,7 @@ import { api, type CategoryStat, type Overview } from '@/lib/api'
 import { CATEGORIES, SYNC_CHOICES, fmtDuration } from '@/lib/format'
 import { TIME_RE, hasWeekendBed, hmToMin, minToHm, nightInfo, nightLength } from '@/lib/schedule'
 import { cn } from '@/lib/utils'
+import { tr, lazy } from '@/lib/i18n'
 
 const err = (e: unknown) => toast.error((e as Error).message)
 
@@ -26,18 +27,18 @@ const DEFAULT_WAKE = '07:00'
  * IMPORTANT : ils ne touchent que les catégories « de loisir » ; Scolaire et Autre restent comme réglées
  * (limiter les devoirs par réflexe serait contre-productif), sauf « Sans limite » qui remet tout à zéro.
  */
-const PROFILES = [
+const PROFILES = lazy(() => ([
   { id: 'strict', label: 'Strict', icon: ShieldCheck, values: { games: 30, social: 30, video: 45, web: 60 } },
-  { id: 'moderate', label: 'Modéré', icon: Scale, values: { games: 60, social: 60, video: 90, web: 120 } },
+  { id: 'moderate', label: tr('Modéré', 'Moderate'), icon: Scale, values: { games: 60, social: 60, video: 90, web: 120 } },
   { id: 'relaxed', label: 'Souple', icon: Coffee, values: { games: 120, social: 120, video: 180, web: 240 } },
-  { id: 'none', label: 'Sans limite', icon: InfinityIcon, values: Object.fromEntries(CATEGORIES.map(c => [c, 0])) as Record<string, number> },
-] as const
+  { id: 'none', label: tr('Sans limite', 'No limit'), icon: InfinityIcon, values: Object.fromEntries(CATEGORIES.map(c => [c, 0])) as Record<string, number> },
+] as const))
 
 const SYNC_ICON = { 10: Zap, 30: Leaf } as const
-const SYNC_INFO: Record<number, string> = {
-  10: 'La cadence de 10 s réagit plus vite (blocage à l’heure pile) mais envoie plus souvent ses mesures au serveur.',
-  30: 'La cadence de 30 s limite le trafic réseau ; le blocage peut arriver jusqu’à 30 s plus tard (il est avancé près d’une limite).',
-}
+const SYNC_INFO: Record<number, string> = lazy(() => ({
+  10: tr('La cadence de 10 s réagit plus vite (blocage à l’heure pile) mais envoie plus souvent ses mesures au serveur.', 'The 10 s interval reacts faster (blocking right on time) but sends its measurements to the server more often.'),
+  30: tr('La cadence de 30 s limite le trafic réseau ; le blocage peut arriver jusqu’à 30 s plus tard (il est avancé près d’une limite).', 'The 30 s interval limits network traffic; blocking can come up to 30 s later (it is brought forward near a limit).'),
+}))
 
 const fmtMin = (m: number) => fmtDuration(m * 60)
 /** Pastille radio visuelle (le bouton parent porte role="radio"). */
@@ -64,7 +65,7 @@ function ChoiceCard({ active, onClick, icon: Icon, title, value, hint }: {
       </span>
       {value && <span className="text-xl font-semibold tabular-nums">{value}</span>}
       {hint && <span className="text-muted-foreground">{hint}</span>}
-      {active && <span className="absolute right-2 bottom-2 bg-brand px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">Actif</span>}
+      {active && <span className="absolute right-2 bottom-2 bg-brand px-1.5 text-[11px] font-semibold leading-5 text-primary-foreground">{tr('Actif', 'On')}</span>}
     </button>
   )
 }
@@ -75,7 +76,7 @@ function Ring({ pct }: { pct: number }) {
   const shown = Math.max(0, Math.min(100, pct))
   const tone = pct >= 100 ? 'stroke-hot' : pct >= 75 ? 'stroke-warn' : 'stroke-brand'
   return (
-    <div className="relative size-14 shrink-0" role="img" aria-label={`${Math.floor(pct)} % du budget utilisé`}>
+    <div className="relative size-14 shrink-0" role="img" aria-label={tr(`${Math.floor(pct)} % du budget utilisé`, `${Math.floor(pct)} % of the budget used`)}>
       <svg viewBox="0 0 56 56" className="size-full -rotate-90">
         <circle cx="28" cy="28" r={r} fill="none" strokeWidth="6" className="stroke-muted" />
         <circle cx="28" cy="28" r={r} fill="none" strokeWidth="6" strokeDasharray={c} strokeDashoffset={c * (1 - shown / 100)} className={cn('transition-[stroke-dashoffset] duration-500', tone)} />
@@ -125,28 +126,28 @@ function CategoryLimit({ stat, value, saved, showUsage, onChange }: { stat: Cate
         <div className="flex items-center gap-2"><CatIcon cat={cat} className="size-5" /><span className="truncate font-medium">{name}</span></div>
         {!showUsage ? (
           // Jeu de quotas qui ne s'applique pas aujourd'hui : pas de consommation à montrer.
-          <div className="text-muted-foreground">{unlimited ? 'Aucune limite' : `${fmtMin(value)} maximum par jour`}</div>
+          <div className="text-muted-foreground">{unlimited ? tr('Aucune limite', 'No limit') : tr(`${fmtMin(value)} maximum par jour`, `${fmtMin(value)} maximum per day`)}</div>
         ) : unlimited ? (
-          <div className="text-muted-foreground">Aucune limite · {fmtDuration(stat.usedSec)} aujourd’hui</div>
+          <div className="text-muted-foreground">{tr(`Aucune limite · ${fmtDuration(stat.usedSec)} aujourd’hui`, `No limit · ${fmtDuration(stat.usedSec)} today`)}</div>
         ) : (
           <>
-            <UsageBar pct={pct} label={`${name} : ${Math.floor(pct)} % du quota utilisé aujourd’hui`} />
+            <UsageBar pct={pct} label={tr(`${name} : ${Math.floor(pct)} % du quota utilisé aujourd’hui`, `${name}: ${Math.floor(pct)} % of today’s quota used`)} />
             <div className="text-muted-foreground tabular-nums">
-              {fmtDuration(stat.usedSec)} consommées · {fmtDuration(Math.max(0, cap - stat.usedSec))} restantes{stat.extraMin > 0 && ` (+${stat.extraMin} min accordées)`}
+              {tr(`${fmtDuration(stat.usedSec)} consommées · ${fmtDuration(Math.max(0, cap - stat.usedSec))} restantes`, `${fmtDuration(stat.usedSec)} used · ${fmtDuration(Math.max(0, cap - stat.usedSec))} left`)}{stat.extraMin > 0 && tr(` (+${stat.extraMin} min accordées)`, ` (+${stat.extraMin} min granted)`)}
             </div>
           </>
         )}
-        {changed && <div className="text-[11px] text-brand">avant : {saved === 0 ? 'aucune limite' : fmtMin(saved)}</div>}
+        {changed && <div className="text-[11px] text-brand">{tr('avant : ', 'before: ')}{saved === 0 ? tr('aucune limite', 'no limit') : fmtMin(saved)}</div>}
       </div>
       <div className="flex shrink-0 flex-col items-end justify-between gap-2">
         <Switch checked={!unlimited} aria-label={`Limiter ${name}`} onCheckedChange={on => onChange(on ? lastPositive.current : 0)} />
         {unlimited ? (
-          <span className="flex h-7 min-w-20 items-center justify-center border text-muted-foreground" aria-label="Illimité"><InfinityIcon className="size-4" aria-hidden /></span>
+          <span className="flex h-7 min-w-20 items-center justify-center border text-muted-foreground" aria-label={tr('Illimité', 'Unlimited')}><InfinityIcon className="size-4" aria-hidden /></span>
         ) : (
-          <div className="flex items-center border" title="Maj + clic : ±1 h">
-            <button type="button" aria-label={`Moins de temps pour ${name}`} disabled={value <= STEP_MIN} onClick={e => step(-1, e.shiftKey)} className="flex size-7 items-center justify-center outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"><Minus className="size-3.5" /></button>
+          <div className="flex items-center border" title={tr('Maj + clic : ±1 h', 'Shift + click: ±1 h')}>
+            <button type="button" aria-label={tr(`Moins de temps pour ${name}`, `Less time for ${name}`)} disabled={value <= STEP_MIN} onClick={e => step(-1, e.shiftKey)} className="flex size-7 items-center justify-center outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"><Minus className="size-3.5" /></button>
             <span className="min-w-14 px-1 text-center font-semibold tabular-nums" aria-live="polite">{fmtMin(value)}</span>
-            <button type="button" aria-label={`Plus de temps pour ${name}`} disabled={value >= MAX_MIN} onClick={e => step(1, e.shiftKey)} className="flex size-7 items-center justify-center outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"><Plus className="size-3.5" /></button>
+            <button type="button" aria-label={tr(`Plus de temps pour ${name}`, `More time for ${name}`)} disabled={value >= MAX_MIN} onClick={e => step(1, e.shiftKey)} className="flex size-7 items-center justify-center outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40"><Plus className="size-3.5" /></button>
           </div>
         )}
       </div>
@@ -195,17 +196,17 @@ function NightBlock({ id, title, hint, bed, onChange }: { id: string; title?: st
           {title && <div className="font-medium">{title}</div>}
           {hint && <div className="text-muted-foreground">{hint}</div>}
         </div>
-        <Badge variant={on ? 'default' : 'secondary'}>{on ? 'Activées' : 'Désactivées'}</Badge>
-        <Switch checked={on} aria-label={`Restrictions nocturnes : ${title ?? (id === 'we' ? 'Week-end' : 'Semaine')}`} onCheckedChange={toggle} />
+        <Badge variant={on ? 'default' : 'secondary'}>{on ? tr('Activées', 'On') : tr('Désactivées', 'Off')}</Badge>
+        <Switch checked={on} aria-label={`Restrictions nocturnes : ${title ?? (id === 'we' ? tr('Week-end', 'Weekend') : 'Semaine')}`} onCheckedChange={toggle} />
       </div>
       <NightTimeline start={bed.start} end={bed.end} on={on} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <TimeBox id={`${id}-start`} icon={BedDouble} title="Heure de coucher" value={bed.start} disabled={!on && valid} onChange={v => onChange({ ...bed, start: v })} />
-        <TimeBox id={`${id}-end`} icon={Sun} title="Heure de lever" value={bed.end} disabled={!on && valid} onChange={v => { lastWake.current = v; onChange({ ...bed, end: v }) }} />
+        <TimeBox id={`${id}-start`} icon={BedDouble} title={tr('Heure de coucher', 'Bedtime')} value={bed.start} disabled={!on && valid} onChange={v => onChange({ ...bed, start: v })} />
+        <TimeBox id={`${id}-end`} icon={Sun} title={tr('Heure de lever', 'Wake-up time')} value={bed.end} disabled={!on && valid} onChange={v => { lastWake.current = v; onChange({ ...bed, end: v }) }} />
       </div>
       <p className="flex items-center gap-1.5 text-muted-foreground">
         <Timer className="size-3.5 shrink-0" aria-hidden />
-        {!valid ? 'Renseignez deux heures valides.' : on ? `Durée de verrouillage : ${fmtMin(length)} · écran autorisé ${fmtMin(1440 - length)} par jour au maximum.` : 'Pas de verrouillage de nuit.'}
+        {!valid ? tr('Renseignez deux heures valides.', 'Enter two valid times.') : on ? tr(`Durée de verrouillage : ${fmtMin(length)} · écran autorisé ${fmtMin(1440 - length)} par jour au maximum.`, `Lock length: ${fmtMin(length)} · screen allowed ${fmtMin(1440 - length)} a day at most.`) : tr('Pas de verrouillage de nuit.', 'No night lock.')}
       </p>
     </div>
   )
@@ -302,7 +303,7 @@ export function LimitsTab({ o, onSaved }: { o: Overview; onSaved: () => void }) 
       if (limitsDirty) await api.setLimits(o.child.id, limits, limitsWeOn, limitsWeOn && (weekendDirty) ? limitsWe : undefined)
       if (bedDirty) await api.setBedtime(o.child.id, bed.start, bed.end, weOn ? bedWe.start : '', weOn ? bedWe.end : '')
       if (syncDirty) await api.setSyncInterval(o.child.id, syncSec)
-      toast.success('Réglages enregistrés')
+      toast.success(tr('Réglages enregistrés', 'Settings saved'))
       onSaved()
     } catch (e) { err(e) }
     setSaving(false)
@@ -313,43 +314,43 @@ export function LimitsTab({ o, onSaved }: { o: Overview; onSaved: () => void }) 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card size="sm">
           <CardContent className="space-y-1">
-            <div className="flex items-center gap-1.5 text-muted-foreground"><Gauge className="size-3.5 shrink-0" aria-hidden />Budget quotidien</div>
+            <div className="flex items-center gap-1.5 text-muted-foreground"><Gauge className="size-3.5 shrink-0" aria-hidden />{tr('Budget quotidien', 'Daily budget')}</div>
             <div className="text-2xl font-semibold tracking-tight tabular-nums">{budget > 0 ? fmtMin(budget) : '—'}</div>
             {hasUnlimited
-              ? <Badge variant="secondary"><InfinityIcon aria-hidden />{limitedList.length === 0 ? 'Illimité' : `${CATEGORIES.length - limitedList.length} illimitée${CATEGORIES.length - limitedList.length > 1 ? 's' : ''}`}</Badge>
-              : <div className="text-muted-foreground">toutes catégories limitées</div>}
+              ? <Badge variant="secondary"><InfinityIcon aria-hidden />{limitedList.length === 0 ? tr('Illimité', 'Unlimited') : tr(`${CATEGORIES.length - limitedList.length} illimitée${CATEGORIES.length - limitedList.length > 1 ? 's' : ''}`, `${CATEGORIES.length - limitedList.length} unlimited`)}</Badge>
+              : <div className="text-muted-foreground">{tr('toutes catégories limitées', 'all limited categories')}</div>}
           </CardContent>
         </Card>
 
         <Card size="sm">
           <CardContent className="flex items-center gap-3">
             <div className="min-w-0 flex-1 space-y-0.5">
-              <div className="flex items-center gap-1.5 text-muted-foreground"><Timer className="size-3.5 shrink-0" aria-hidden />Utilisé aujourd’hui</div>
+              <div className="flex items-center gap-1.5 text-muted-foreground"><Timer className="size-3.5 shrink-0" aria-hidden />{tr('Utilisé aujourd’hui', 'Used today')}</div>
               <div className="text-2xl font-semibold tracking-tight tabular-nums">{fmtDuration(usedToday)}</div>
-              <div className="truncate text-muted-foreground">toutes catégories</div>
+              <div className="truncate text-muted-foreground">{tr('toutes catégories', 'all categories')}</div>
             </div>
             {budget > 0 && <Ring pct={budgetPct} />}
           </CardContent>
         </Card>
 
-        <Tile icon={Moon} title="Plage nocturne" value={nightLen > 0 ? fmtMin(nightLen) : 'Aucune'} hint={!bedValid ? 'heures invalides' : nightLen > 0 ? `${night.startHM} – ${night.endHM}` : 'désactivée'} />
+        <Tile icon={Moon} title={tr('Plage nocturne', 'Night range')} value={nightLen > 0 ? fmtMin(nightLen) : 'Aucune'} hint={!bedValid ? 'heures invalides' : nightLen > 0 ? `${night.startHM} – ${night.endHM}` : 'désactivée'} />
 
         <Card size="sm">
           <CardContent className="space-y-0.5">
-            <div className="flex items-center gap-1.5 text-muted-foreground">{isNight ? <Moon className="size-3.5 shrink-0" aria-hidden /> : <Sun className="size-3.5 shrink-0" aria-hidden />}État actuel</div>
-            <div className={cn('text-2xl font-semibold tracking-tight', isNight ? 'text-hot' : 'text-ok')}>{isNight ? 'Nuit' : 'Jour'}</div>
-            <div className={cn(isNight ? 'text-hot' : 'text-ok')}>{isNight ? 'PC verrouillé' : 'PC utilisable'}</div>
+            <div className="flex items-center gap-1.5 text-muted-foreground">{isNight ? <Moon className="size-3.5 shrink-0" aria-hidden /> : <Sun className="size-3.5 shrink-0" aria-hidden />}{tr('État actuel', 'Current state')}</div>
+            <div className={cn('text-2xl font-semibold tracking-tight', isNight ? 'text-hot' : 'text-ok')}>{isNight ? tr('Nuit', 'Night') : tr('Jour', 'Day')}</div>
+            <div className={cn(isNight ? 'text-hot' : 'text-ok')}>{isNight ? tr('PC verrouillé', 'PC locked') : 'PC utilisable'}</div>
           </CardContent>
         </Card>
       </div>
 
       <Card>
         <CardHeader>
-          <Title icon={Star}>Profils de restriction</Title>
-          <CardDescription>Choisissez un profil pour appliquer rapidement une configuration adaptée, puis ajustez. Rien n’est enregistré avant « Enregistrer ».</CardDescription>
+          <Title icon={Star}>{tr('Profils de restriction', 'Restriction profiles')}</Title>
+          <CardDescription>{tr('Choisissez un profil pour appliquer rapidement une configuration adaptée, puis ajustez. Rien n’est enregistré avant « Enregistrer ».', 'Pick a profile to quickly apply a suitable setup, then adjust. Nothing is saved until “Save”.')}</CardDescription>
         </CardHeader>
         <CardContent>
-          <div role="radiogroup" aria-label="Profils de restriction" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div role="radiogroup" aria-label={tr('Profils de restriction', 'Restriction profiles')} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {PROFILES.map(p => {
               const active = Object.entries(p.values).every(([c, v]) => (editSet[c] ?? 0) === v)
               const none = p.id === 'none'
@@ -362,21 +363,20 @@ export function LimitsTab({ o, onSaved }: { o: Overview; onSaved: () => void }) 
 
       <Card>
         <CardHeader>
-          <Title icon={Hourglass}>Quotas par catégorie · {o.child.name}</Title>
+          <Title icon={Hourglass}>{tr(`Quotas par catégorie · ${o.child.name}`, `Quotas by category · ${o.child.name}`)}</Title>
           <CardDescription>
-            Le temps maximum par jour pour chaque catégorie ; les quotas repartent à zéro à minuit. Ces réglages sont propres à {o.child.name} :
-            chaque enfant a les siens. Week-end = samedi et dimanche.
+            {tr(`Le temps maximum par jour pour chaque catégorie ; les quotas repartent à zéro à minuit. Ces réglages sont propres à ${o.child.name} : chaque enfant a les siens. Week-end = samedi et dimanche.`, `The maximum time per day for each category; quotas reset to zero at midnight. These settings are specific to ${o.child.name}: each child has their own. Weekend = Saturday and Sunday.`)}
           </CardDescription>
           <CardAction className="flex items-center gap-2">
-            <label htmlFor="limits-we" className="text-muted-foreground">Quotas différents le week-end</label>
-            <Switch id="limits-we" checked={limitsWeOn} aria-label="Quotas différents le week-end" onCheckedChange={setWeekendLimits} />
-            <Button size="xs" variant="outline" disabled={!limitsDirty} onClick={resetLimits} title="Revenir aux quotas enregistrés"><RotateCcw />Réinitialiser</Button>
+            <label htmlFor="limits-we" className="text-muted-foreground">{tr('Quotas différents le week-end', 'Different quotas on weekends')}</label>
+            <Switch id="limits-we" checked={limitsWeOn} aria-label={tr('Quotas différents le week-end', 'Different quotas on weekends')} onCheckedChange={setWeekendLimits} />
+            <Button size="xs" variant="outline" disabled={!limitsDirty} onClick={resetLimits} title={tr('Revenir aux quotas enregistrés', 'Revert to saved quotas')}><RotateCcw />{tr('Réinitialiser', 'Reset')}</Button>
           </CardAction>
         </CardHeader>
         <CardContent className="space-y-3">
           {limitsWeOn && (
-            <DayTabs value={activeTab} onChange={setTab} today={todayTab} todayLabel="aujourd’hui" ariaLabel="Jeu de quotas à modifier"
-              weekDays="lundi au vendredi" weekendDays="samedi et dimanche" />
+            <DayTabs value={activeTab} onChange={setTab} today={todayTab} todayLabel={tr('aujourd’hui', 'today')} ariaLabel={tr('Jeu de quotas à modifier', 'Quota set to edit')}
+              weekDays={tr('lundi au vendredi', 'Monday to Friday')} weekendDays={tr('samedi et dimanche', 'Saturday and Sunday')} />
           )}
           <div className="grid gap-3 md:grid-cols-2 2xl:grid-cols-3">
             {CATEGORIES.map(c => stats[c]
@@ -389,56 +389,51 @@ export function LimitsTab({ o, onSaved }: { o: Overview; onSaved: () => void }) 
 
       <Card>
         <CardHeader>
-          <Title icon={Moon}>Restrictions nocturnes</Title>
-          <CardDescription>
-            Le PC est verrouillé pendant ces plages horaires. Une nuit compte pour le jour où elle commence : les horaires de week-end
-            s’appliquent aux nuits du vendredi et du samedi (couchers du vendredi et du samedi, levers du samedi et du dimanche).
-          </CardDescription>
+          <Title icon={Moon}>{tr('Restrictions nocturnes', 'Night restrictions')}</Title>
+          <CardDescription>{tr('Le PC est verrouillé pendant ces plages horaires. Une nuit compte pour le jour où elle commence : les horaires de week-end s’appliquent aux nuits du vendredi et du samedi (couchers du vendredi et du samedi, levers du samedi et du dimanche).', 'The PC is locked during these hours. A night belongs to the day it starts: weekend hours apply to Friday and Saturday nights (Friday and Saturday bedtimes, Saturday and Sunday wake-ups).')}{' '}</CardDescription>
           <CardAction className="flex items-center gap-2">
-            <label htmlFor="we-diff" className="text-muted-foreground">Horaires différents le week-end</label>
-            <Switch id="we-diff" checked={weOn} aria-label="Horaires différents le week-end" onCheckedChange={setWeekend} />
+            <label htmlFor="we-diff" className="text-muted-foreground">{tr('Horaires différents le week-end', 'Different hours on weekends')}</label>
+            <Switch id="we-diff" checked={weOn} aria-label={tr('Horaires différents le week-end', 'Different hours on weekends')} onCheckedChange={setWeekend} />
           </CardAction>
         </CardHeader>
         <CardContent className="space-y-3">
           {weOn && (
-            <DayTabs value={nightTab} onChange={setNightTab} today={[5, 6].includes(now.getDay()) ? 'weekend' : 'week'} todayLabel="ce soir" ariaLabel="Horaires de nuit à modifier"
-              weekDays="nuits du dimanche au jeudi" weekendDays="nuits du vendredi et du samedi" />
+            <DayTabs value={nightTab} onChange={setNightTab} today={[5, 6].includes(now.getDay()) ? 'weekend' : 'week'} todayLabel="ce soir" ariaLabel={tr('Horaires de nuit à modifier', 'Night hours to edit')}
+              weekDays={tr('nuits du dimanche au jeudi', 'Sunday to Thursday nights')} weekendDays={tr('nuits du vendredi et du samedi', 'Friday and Saturday nights')} />
           )}
           {weOn && nightTab === 'weekend'
             ? <NightBlock key="we" id="we" bed={bedWe} onChange={setBedWe} />
-            : <NightBlock key="wk" id="wk" title={weOn ? undefined : 'Tous les jours'} bed={bed} onChange={setBed} />}
+            : <NightBlock key="wk" id="wk" title={weOn ? undefined : tr('Tous les jours', 'Every day')} bed={bed} onChange={setBed} />}
         </CardContent>
       </Card>
 
         <Card>
           <CardHeader>
-            <Title icon={RefreshCw}>Enregistrement des mesures</Title>
-            <CardDescription>Choisissez la fréquence à laquelle l’agent envoie ses mesures. Il compte à la seconde dans sa mémoire.</CardDescription>
+            <Title icon={RefreshCw}>{tr('Enregistrement des mesures', 'Recording of measurements')}</Title>
+            <CardDescription>{tr('Choisissez la fréquence à laquelle l’agent envoie ses mesures. Il compte à la seconde dans sa mémoire.', 'Choose how often the agent sends its measurements. It counts to the second in its memory.')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <div role="radiogroup" aria-label="Cadence d’enregistrement" className="grid gap-3 sm:grid-cols-2">
+            <div role="radiogroup" aria-label={tr('Cadence d’enregistrement', 'Recording interval')} className="grid gap-3 sm:grid-cols-2">
               {SYNC_CHOICES.map(c => (
-                <ChoiceCard key={c.sec} active={syncSec === c.sec} onClick={() => setSyncSec(c.sec)} icon={SYNC_ICON[c.sec as 10 | 30]} title={`Toutes les ${c.sec} s`} hint={c.hint} />
+                <ChoiceCard key={c.sec} active={syncSec === c.sec} onClick={() => setSyncSec(c.sec)} icon={SYNC_ICON[c.sec as 10 | 30]} title={tr(`Toutes les ${c.sec} s`, `Every ${c.sec} s`)} hint={c.hint} />
               ))}
             </div>
             <div className="flex items-start gap-2 border bg-muted/40 p-3 text-muted-foreground">
               <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
-              <span>{SYNC_INFO[syncSec] ?? ''} « Synchroniser » et le mode Live demandent les données tout de suite, quelle que soit la cadence.</span>
+              <span>{tr(`${SYNC_INFO[syncSec] ?? ''} « Synchroniser » et le mode Live demandent les données tout de suite, quelle que soit la cadence.`, `${SYNC_INFO[syncSec] ?? ''} “Sync” and Live mode ask for the data right away, whatever the interval.`)}</span>
             </div>
           </CardContent>
         </Card>
 
       {/* Barre d'enregistrement : collée en bas pendant le défilement, visible seulement s'il y a des changements. */}
       {dirty && (
-        <div role="region" aria-label="Modifications non enregistrées" className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border bg-card px-4 py-3 shadow-lg">
-          <span className="mr-auto">
-            Modifications non enregistrées
-            <span className="ml-2 text-muted-foreground">
+        <div role="region" aria-label={tr('Modifications non enregistrées', 'Unsaved changes')} className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border bg-card px-4 py-3 shadow-lg">
+          <span className="mr-auto">{tr('Modifications non enregistrées', 'Unsaved changes')}{' '}<span className="ml-2 text-muted-foreground">
               {[limitsDirty && 'quotas', bedDirty && 'nuit', syncDirty && 'cadence'].filter(Boolean).join(' · ')}
             </span>
           </span>
-          <Button variant="ghost" onClick={reset} disabled={saving}><RotateCcw />Annuler</Button>
-          <Button onClick={save} disabled={saving || !bedValid}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
+          <Button variant="ghost" onClick={reset} disabled={saving}><RotateCcw />{tr('Annuler', 'Cancel')}</Button>
+          <Button onClick={save} disabled={saving || !bedValid}>{saving ? 'Enregistrement…' : tr('Enregistrer', 'Save')}</Button>
         </div>
       )}
     </>

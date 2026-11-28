@@ -10,27 +10,28 @@ import AppPicker, { normalizeExe } from '@/components/AppPicker'
 import { api, type KnownApp, type LimitRule, type RulesBody } from '@/lib/api'
 import { CATEGORIES } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { tr, lazy } from '@/lib/i18n'
 
 /** Ce qui peut se passer une fois la limite atteinte (mêmes valeurs que store.RuleActions côté serveur). */
-export const ACTIONS: { id: LimitRule['action']; label: string; hint: string; icon: LucideIcon }[] = [
-  { id: 'close', label: 'Fermer l’application', hint: 'un navigateur est seulement réduit', icon: X },
-  { id: 'minimize', label: 'Réduire la fenêtre', hint: 'l’enfant peut la rouvrir : à utiliser avec la grâce', icon: Minimize2 },
-  { id: 'lock', label: 'Verrouiller la session', hint: 'avec une pause de durée choisie', icon: Lock },
-  { id: 'mute', label: 'Couper le son', hint: 'l’application reste ouverte, sans son', icon: VolumeX },
-  { id: 'warn', label: 'Prévenir seulement', hint: 'rien n’est fermé', icon: Bell },
-]
+export const ACTIONS: { id: LimitRule['action']; label: string; hint: string; icon: LucideIcon }[] = lazy(() => ([
+  { id: 'close', label: tr('Fermer l’application', 'Close the application'), hint: tr('un navigateur est seulement réduit', 'a browser is only minimized'), icon: X },
+  { id: 'minimize', label: tr('Réduire la fenêtre', 'Minimize the window'), hint: tr('l’enfant peut la rouvrir : à utiliser avec la grâce', 'the child can reopen it: use with the grace period'), icon: Minimize2 },
+  { id: 'lock', label: tr('Verrouiller la session', 'Lock the session'), hint: tr('avec une pause de durée choisie', 'with a pause of a chosen length'), icon: Lock },
+  { id: 'mute', label: tr('Couper le son', 'Mute'), hint: tr('l’application reste ouverte, sans son', 'the application stays open, without sound'), icon: VolumeX },
+  { id: 'warn', label: tr('Prévenir seulement', 'Only warn'), hint: tr('rien n’est fermé', 'nothing is closed'), icon: Bell },
+]))
 const GRACE = [0, 1, 2, 5, 10, 15, 30]
 const PAUSE = [5, 10, 15, 30, 60, 120]
 const WARN_STEPS = [15, 10, 5, 2, 1]
 
-const fmtMin = (m: number) => (m === 0 ? 'Aucun délai' : `${m} min`)
+const fmtMin = (m: number) => (m === 0 ? tr('Aucun délai', 'No delay') : `${m} min`)
 const sameJson = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
 
 function ActionSelect({ value, onChange, name }: { value: LimitRule['action']; onChange: (v: LimitRule['action']) => void; name: string }) {
   const cur = ACTIONS.find(a => a.id === value) ?? ACTIONS[0]
   return (
     <Select value={value} onValueChange={v => { if (v) onChange(v as LimitRule['action']) }}>
-      <SelectTrigger className="w-full text-xs" aria-label={`Action à la limite : ${name}`}>
+      <SelectTrigger className="w-full text-xs" aria-label={tr(`Action à la limite : ${name}`, `Action at the limit: ${name}`)}>
         <SelectValue><cur.icon className="size-3.5 text-muted-foreground" aria-hidden />{cur.label}</SelectValue>
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false} className="min-w-64">
@@ -69,17 +70,17 @@ function RuleRow({ rule, onChange }: { rule: LimitRule; onChange: (update: (r: L
     <div className="space-y-3 border p-3">
       <div className="flex items-center gap-2 font-medium"><CatIcon cat={rule.category} className="size-5" />{name}</div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field title="Quand la limite est atteinte"><ActionSelect name={name} value={rule.action} onChange={a => onChange(r => ({ ...r, action: a, pauseMin: a === 'lock' ? r.pauseMin : 0, escalate: a === 'warn' || a === 'minimize' ? false : r.escalate }))} /></Field>
-        <Field title="Délai de grâce"><MinSelect ariaLabel={`Délai de grâce : ${name}`} value={rule.graceMin} options={GRACE} onChange={graceMin => onChange(r => ({ ...r, graceMin }))} /></Field>
+        <Field title={tr('Quand la limite est atteinte', 'When the limit is reached')}><ActionSelect name={name} value={rule.action} onChange={a => onChange(r => ({ ...r, action: a, pauseMin: a === 'lock' ? r.pauseMin : 0, escalate: a === 'warn' || a === 'minimize' ? false : r.escalate }))} /></Field>
+        <Field title={tr('Délai de grâce', 'Grace period')}><MinSelect ariaLabel={tr(`Délai de grâce : ${name}`, `Grace period: ${name}`)} value={rule.graceMin} options={GRACE} onChange={graceMin => onChange(r => ({ ...r, graceMin }))} /></Field>
         {rule.action === 'lock' && (
-          <Field title="Durée de la pause"><MinSelect ariaLabel={`Durée de la pause : ${name}`} value={rule.pauseMin} options={[0, ...PAUSE]} format={m => m === 0 ? 'Un simple verrouillage' : `${m} min`} onChange={pauseMin => onChange(r => ({ ...r, pauseMin }))} /></Field>
+          <Field title={tr('Durée de la pause', 'Pause length')}><MinSelect ariaLabel={tr(`Durée de la pause : ${name}`, `Pause length: ${name}`)} value={rule.pauseMin} options={[0, ...PAUSE]} format={m => m === 0 ? tr('Un simple verrouillage', 'Just a lock') : `${m} min`} onChange={pauseMin => onChange(r => ({ ...r, pauseMin }))} /></Field>
         )}
-        <Field title="Escalade" className="flex items-center justify-between gap-3 sm:col-span-2">
-          <span className="text-xs text-foreground">Réduire la fenêtre une minute avant{!escalatable && <span className="text-muted-foreground"> (sans objet ici)</span>}</span>
+        <Field title={tr('Escalade', 'Escalation')} className="flex items-center justify-between gap-3 sm:col-span-2">
+          <span className="text-xs text-foreground">{tr('Réduire la fenêtre une minute avant', 'Minimize the window one minute before')}{!escalatable && <span className="text-muted-foreground">{' '}{tr('(sans objet ici)', '(not applicable here)')}</span>}</span>
           <Switch checked={rule.escalate && escalatable} disabled={!escalatable} aria-label={`Escalade : ${name}`} onCheckedChange={escalate => onChange(r => ({ ...r, escalate }))} />
         </Field>
       </div>
-      <Field title="Avertir quand il reste…">
+      <Field title={tr('Avertir quand il reste…', 'Warn when there is left…')}>
         <div className="flex flex-wrap gap-1.5" role="group" aria-label={`Paliers d’avertissement : ${name}`}>
           {WARN_STEPS.map(m => {
             const on = rule.warnAt.includes(m)
@@ -114,7 +115,7 @@ export default function RulesCard({ childId, name }: { childId: number; name: st
     return () => { alive = false }
   }, [childId])
 
-  if (!draft || !saved) return <Card><CardContent className="text-muted-foreground">{error ?? 'Chargement des règles…'}</CardContent></Card>
+  if (!draft || !saved) return <Card><CardContent className="text-muted-foreground">{error ?? tr('Chargement des règles…', 'Loading rules…')}</CardContent></Card>
   const dirty = !sameJson(saved, draft)
   const setRule = (cat: string, update: (r: LimitRule) => LimitRule) => setDraft(d => d && ({ ...d, rules: d.rules.map(x => x.category === cat ? update(x) : x) }))
   // Choisir une application déjà autorisée la retire (la liste la montre cochée) : un seul geste pour ajouter OU retirer.
@@ -126,7 +127,7 @@ export default function RulesCard({ childId, name }: { childId: number; name: st
 
   const save = async () => {
     setSaving(true)
-    try { await api.setRules(childId, draft); setSaved(draft); toast.success('Règles enregistrées') } catch (e) { toast.error((e as Error).message) }
+    try { await api.setRules(childId, draft); setSaved(draft); toast.success(tr('Règles enregistrées', 'Rules saved')) } catch (e) { toast.error((e as Error).message) }
     setSaving(false)
   }
 
@@ -134,11 +135,8 @@ export default function RulesCard({ childId, name }: { childId: number; name: st
     <>
       <Card>
         <CardHeader>
-          <Title icon={ShieldAlert}>Quand la limite est atteinte · {name}</Title>
-          <CardDescription>
-            Ce que Monitor fait une fois le quota d’une catégorie épuisé. L’enfant est toujours prévenu tout de suite ; il peut demander du temps en plus depuis la fenêtre d’alerte.
-            Un temps accordé remet le délai de grâce à zéro.
-          </CardDescription>
+          <Title icon={ShieldAlert}>{tr(`Quand la limite est atteinte · ${name}`, `When the limit is reached · ${name}`)}</Title>
+          <CardDescription>{tr('Ce que Seuranta fait une fois le quota d’une catégorie épuisé. L’enfant est toujours prévenu tout de suite ; il peut demander du temps en plus depuis la fenêtre d’alerte. Un temps accordé remet le délai de grâce à zéro.', 'What Seuranta does once a category’s quota runs out. The child is always warned right away; they can ask for more time from the alert window. Granted time resets the grace period to zero.')}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-3 lg:grid-cols-2">
           {CATEGORIES.map(c => {
@@ -150,12 +148,12 @@ export default function RulesCard({ childId, name }: { childId: number; name: st
 
       <Card>
         <CardHeader>
-          <Title icon={ShieldCheck}>Applications toujours autorisées</Title>
-          <CardDescription>Jamais fermées, réduites ni coupées, même quand la catégorie est épuisée (outils scolaires, visioconférence…). Leur temps est tout de même compté.</CardDescription>
+          <Title icon={ShieldCheck}>{tr('Applications toujours autorisées', 'Always-allowed applications')}</Title>
+          <CardDescription>{tr('Jamais fermées, réduites ni coupées, même quand la catégorie est épuisée (outils scolaires, visioconférence…). Leur temps est tout de même compté.', 'Never closed, minimized or muted, even when the category is used up (school tools, video calls…). Their time is still counted.')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {draft.exempt.length === 0
-            ? <p className="text-muted-foreground">Aucune application exemptée.</p>
+            ? <p className="text-muted-foreground">{tr('Aucune application exemptée.', 'No exempt application.')}</p>
             : (
               <ul className="flex flex-wrap gap-2">
                 {draft.exempt.map(e => (
@@ -170,10 +168,10 @@ export default function RulesCard({ childId, name }: { childId: number; name: st
         </CardContent>
       </Card>
       {/* Enregistrement : toujours en bas de la page, collé pendant le défilement (grisé tant que rien n'a changé). */}
-      <div role="region" aria-label="Enregistrement des règles" className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border bg-card px-4 py-3 shadow-lg">
-        <span className="mr-auto text-muted-foreground">{dirty ? 'Modifications non enregistrées' : 'Aucune modification'}</span>
-        <Button variant="ghost" disabled={!dirty || saving} onClick={() => setDraft(saved)}><RotateCcw />Annuler</Button>
-        <Button disabled={!dirty || saving} onClick={save}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
+      <div role="region" aria-label={tr('Enregistrement des règles', 'Saving the rules')} className="sticky bottom-0 z-10 flex flex-wrap items-center gap-3 border bg-card px-4 py-3 shadow-lg">
+        <span className="mr-auto text-muted-foreground">{dirty ? tr('Modifications non enregistrées', 'Unsaved changes') : tr('Aucune modification', 'No change')}</span>
+        <Button variant="ghost" disabled={!dirty || saving} onClick={() => setDraft(saved)}><RotateCcw />{tr('Annuler', 'Cancel')}</Button>
+        <Button disabled={!dirty || saving} onClick={save}>{saving ? 'Enregistrement…' : tr('Enregistrer', 'Save')}</Button>
       </div>
     </>
   )

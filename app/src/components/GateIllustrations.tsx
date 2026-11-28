@@ -1,5 +1,6 @@
 import { useMemo, type CSSProperties } from 'react'
 import FamilyIllustration, { Person } from '@/components/FamilyIllustration'
+import { tr } from '@/lib/i18n'
 
 /**
  * Illustrations de l'écran d'accès, dans le même style plat que la famille : de la « personne » (un enfant à son
@@ -20,7 +21,7 @@ const sparkle = (x: number, y: number, delay: number) => (
 /** Un enfant à son bureau : l'écran s'anime, la main tape, l'horloge murale tourne, la plante se balance. */
 export function KidAtDeskIllustration({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 320 250" role="img" aria-label="Un enfant devant son ordinateur" className={className}>
+    <svg viewBox="0 0 320 250" role="img" aria-label={tr('Un enfant devant son ordinateur', 'A child in front of their computer')} className={className}>
       <defs><clipPath id="kid-above-desk"><rect x="0" y="0" width="320" height="176" /></clipPath></defs>
       <ellipse cx="160" cy="226" rx="140" ry="12" fill="currentColor" fillOpacity=".06" />
       {/* horloge murale */}
@@ -58,7 +59,7 @@ export function KidAtDeskIllustration({ className }: { className?: string }) {
 /** Un parent qui valide l'accès sur son téléphone : la notification surgit, puis la coche verte. */
 export function ParentPhoneIllustration({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 280 250" role="img" aria-label="Un parent qui valide l'accès sur son téléphone" className={className}>
+    <svg viewBox="0 0 280 250" role="img" aria-label={tr('Un parent qui valide l\'accès sur son téléphone', 'A parent approving access on their phone')} className={className}>
       <ellipse cx="140" cy="228" rx="110" ry="11" fill="currentColor" fillOpacity=".06" />
       {sparkle(36, 70, 0.3)}{sparkle(246, 40, 1.4)}
       {/* le parent, rogné en bas */}
@@ -88,7 +89,7 @@ export function ActivityIllustration({ className }: { className?: string }) {
   const bars = [46, 70, 38, 88, 62, 100, 74]
   const colors = [BLUE, ORANGE, BLUE, BRAND, ORANGE, GREEN, BLUE]
   return (
-    <svg viewBox="0 0 320 250" role="img" aria-label="Un tableau de bord du suivi d'activité" className={className}>
+    <svg viewBox="0 0 320 250" role="img" aria-label={tr('Un tableau de bord du suivi d\'activité', 'An activity-tracking dashboard')} className={className}>
       <rect x="14" y="14" width="292" height="222" rx="14" fill="currentColor" fillOpacity=".06" stroke="currentColor" strokeOpacity=".18" />
       {/* en-tête : avatar, titre, voyant en direct */}
       <circle cx="40" cy="40" r="11" fill={BRAND} /><path d="M40 35v6l4 2" stroke="#fff" strokeWidth="2" strokeLinecap="round" fill="none" />

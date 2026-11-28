@@ -7,10 +7,11 @@ import type { WeekReport } from '@/lib/api'
 import { CATEGORY_COLOR, fmtDuration } from '@/lib/format'
 import { usePoll } from '@/lib/usePoll'
 import { cn } from '@/lib/utils'
+import { tr, lazy, locale } from '@/lib/i18n'
 
 const MAX_BACK = 52
-const short = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' })
-const weekday = new Intl.DateTimeFormat('fr-FR', { weekday: 'short' })
+const short = lazy(() => new Intl.DateTimeFormat(locale(), { day: 'numeric', month: 'short' }))
+const weekday = lazy(() => new Intl.DateTimeFormat(locale(), { weekday: 'short' }))
 const at = (day: string) => new Date(`${day}T12:00:00`)
 
 /** « +12 % » / « −8 % » ; null quand la semaine de comparaison est vide (un pourcentage n'aurait pas de sens). */
@@ -37,27 +38,27 @@ export default function WeeklyReport({ scope, load, refreshMs }: { scope: string
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="icon" aria-label="Semaine précédente" disabled={offset <= -MAX_BACK} onClick={() => setOffset(o => o - 1)}><ChevronLeft /></Button>
+        <Button variant="outline" size="icon" aria-label={tr('Semaine précédente', 'Previous week')} disabled={offset <= -MAX_BACK} onClick={() => setOffset(o => o - 1)}><ChevronLeft /></Button>
         <span className="min-w-56 text-center font-medium">
-          {r ? <>{short.format(at(r.from))} → {short.format(at(r.to))}{offset === 0 && <span className="ml-2 text-muted-foreground">(cette semaine)</span>}</> : '…'}
+          {r ? <>{short.format(at(r.from))} → {short.format(at(r.to))}{offset === 0 && <span className="ml-2 text-muted-foreground">{tr('(cette semaine)', '(this week)')}</span>}</> : '…'}
         </span>
-        <Button variant="outline" size="icon" aria-label="Semaine suivante" disabled={offset >= 0} onClick={() => setOffset(o => o + 1)}><ChevronRight /></Button>
-        {offset !== 0 && <Button variant="ghost" onClick={() => setOffset(0)}>Cette semaine</Button>}
+        <Button variant="outline" size="icon" aria-label={tr('Semaine suivante', 'Next week')} disabled={offset >= 0} onClick={() => setOffset(o => o + 1)}><ChevronRight /></Button>
+        {offset !== 0 && <Button variant="ghost" onClick={() => setOffset(0)}>{tr('Cette semaine', 'This week')}</Button>}
         <span className="ml-auto"><RefreshButton onClick={poll.reload} /></span>
       </div>
 
-      {!r ? <p className="text-muted-foreground">{poll.error ?? 'Chargement…'}</p> : <>
+      {!r ? <p className="text-muted-foreground">{poll.error ?? tr('Chargement…', 'Loading…')}</p> : <>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Tile icon={Hourglass} title="Temps total" value={fmtDuration(r.totalSec)} hint={r.elapsedDays < 7 ? `sur ${r.elapsedDays} jour${r.elapsedDays > 1 ? 's' : ''}` : undefined} />
-          <Tile icon={CalendarDays} title="Moyenne par jour" value={fmtDuration(r.avgSec)} />
-          <Tile icon={d && d.p < 0 ? TrendingDown : TrendingUp} title="Semaine précédente" value={d ? d.text : '—'}
-            hint={r.prevSec > 0 ? `${fmtDuration(r.prevSec)} la semaine d’avant` : 'rien à comparer'} />
-          <Tile icon={ChartColumn} title="Jour le plus chargé" value={r.busiest ? weekday.format(at(r.busiest.day)) : '—'} hint={r.busiest ? fmtDuration(r.busiest.seconds) : undefined} />
+          <Tile icon={Hourglass} title={tr('Temps total', 'Total time')} value={fmtDuration(r.totalSec)} hint={r.elapsedDays < 7 ? tr(`sur ${r.elapsedDays} jour${r.elapsedDays > 1 ? 's' : ''}`, `over ${r.elapsedDays} day${r.elapsedDays > 1 ? 's' : ''}`) : undefined} />
+          <Tile icon={CalendarDays} title={tr('Moyenne par jour', 'Average per day')} value={fmtDuration(r.avgSec)} />
+          <Tile icon={d && d.p < 0 ? TrendingDown : TrendingUp} title={tr('Semaine précédente', 'Previous week')} value={d ? d.text : '—'}
+            hint={r.prevSec > 0 ? `${fmtDuration(r.prevSec)} la semaine d’avant` : tr('rien à comparer', 'nothing to compare')} />
+          <Tile icon={ChartColumn} title={tr('Jour le plus chargé', 'Busiest day')} value={r.busiest ? weekday.format(at(r.busiest.day)) : '—'} hint={r.busiest ? fmtDuration(r.busiest.seconds) : undefined} />
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
-            <CardHeader><Title icon={ChartColumn}>Jour par jour</Title></CardHeader>
+            <CardHeader><Title icon={ChartColumn}>{tr('Jour par jour', 'Day by day')}</Title></CardHeader>
             <CardContent>
               <div className="flex h-40 items-end gap-2">
                 {r.daily.map(x => (
@@ -72,9 +73,9 @@ export default function WeeklyReport({ scope, load, refreshMs }: { scope: string
           </Card>
 
           <Card>
-            <CardHeader><Title icon={ChartColumn}>Par catégorie</Title></CardHeader>
+            <CardHeader><Title icon={ChartColumn}>{tr('Par catégorie', 'By category')}</Title></CardHeader>
             <CardContent className="space-y-3">
-              {(r.categories ?? []).length === 0 && <p className="text-muted-foreground">Rien d’enregistré.</p>}
+              {(r.categories ?? []).length === 0 && <p className="text-muted-foreground">{tr('Rien d’enregistré.', 'Nothing recorded.')}</p>}
               {(r.categories ?? []).map(c => {
                 const dc = delta(c.seconds, c.prevSeconds)
                 return (
@@ -84,31 +85,31 @@ export default function WeeklyReport({ scope, load, refreshMs }: { scope: string
                       <span className="tabular-nums text-muted-foreground">{fmtDuration(c.seconds)}{dc && <span className={cn('ml-2', dc.p > 0 ? 'text-warn' : 'text-brand')}>{dc.text}</span>}</span>
                     </div>
                     <div className="h-1.5 w-full bg-muted"><div className="h-full" style={{ width: `${(c.seconds / catMax) * 100}%`, background: CATEGORY_COLOR[c.category] }} /></div>
-                    <div className="h-1 w-full bg-muted/60" title={`Semaine précédente : ${fmtDuration(c.prevSeconds)}`}><div className="h-full bg-foreground/30" style={{ width: `${(c.prevSeconds / catMax) * 100}%` }} /></div>
+                    <div className="h-1 w-full bg-muted/60" title={tr(`Semaine précédente : ${fmtDuration(c.prevSeconds)}`, `Previous week: ${fmtDuration(c.prevSeconds)}`)}><div className="h-full bg-foreground/30" style={{ width: `${(c.prevSeconds / catMax) * 100}%` }} /></div>
                   </div>
                 )
               })}
-              <p className="text-muted-foreground">Barre fine : la semaine précédente.</p>
+              <p className="text-muted-foreground">{tr('Barre fine : la semaine précédente.', 'Thin bar: the previous week.')}</p>
             </CardContent>
           </Card>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Card>
-            <CardHeader><Title icon={ChartColumn}>Applications les plus utilisées</Title></CardHeader>
+            <CardHeader><Title icon={ChartColumn}>{tr('Applications les plus utilisées', 'Most used applications')}</Title></CardHeader>
             <CardContent><AppsList apps={r.apps} secs={false} limit={5} /></CardContent>
           </Card>
 
           <Card>
-            <CardHeader><Title icon={TriangleAlert}>Limites et demandes</Title></CardHeader>
+            <CardHeader><Title icon={TriangleAlert}>{tr('Limites et demandes', 'Limits and requests')}</Title></CardHeader>
             <CardContent>
               <ul className="divide-y divide-foreground/15 border-y border-foreground/15">
                 <Row icon={TriangleAlert} text="Avertissements" n={ev.warn ?? 0} />
-                <Row icon={Ban} text="Limites atteintes (blocages)" n={(ev.block ?? 0) + (ev.focus ?? 0)} hot />
-                <Row icon={Inbox} text="Demandes de temps" n={ev.request ?? 0} extra={(ev.granted ?? 0) + (ev.denied ?? 0) > 0 ? `${ev.granted ?? 0} accordée${(ev.granted ?? 0) > 1 ? 's' : ''}, ${ev.denied ?? 0} refusée${(ev.denied ?? 0) > 1 ? 's' : ''}` : undefined} />
+                <Row icon={Ban} text={tr('Limites atteintes (blocages)', 'Limits reached (blocks)')} n={(ev.block ?? 0) + (ev.focus ?? 0)} hot />
+                <Row icon={Inbox} text={tr('Demandes de temps', 'Time requests')} n={ev.request ?? 0} extra={(ev.granted ?? 0) + (ev.denied ?? 0) > 0 ? tr(`${ev.granted ?? 0} accordée${(ev.granted ?? 0) > 1 ? 's' : ''}, ${ev.denied ?? 0} refusée${(ev.denied ?? 0) > 1 ? 's' : ''}`, `${ev.granted ?? 0} granted, ${ev.denied ?? 0} denied`) : undefined} />
                 <Row icon={TriangleAlert} text="Alertes d’usage et anomalies" n={(ev.threshold ?? 0) + (ev.anomaly ?? 0)} hot />
-                <Row icon={Hourglass} text="Temps accordé" n={r.grantedMin} unit="min" />
-                {(ev.agent_off ?? 0) + (ev.clock ?? 0) > 0 && <Row icon={TriangleAlert} text="Agent hors-ligne / horloge changée" n={(ev.agent_off ?? 0) + (ev.clock ?? 0)} hot />}
+                <Row icon={Hourglass} text={tr('Temps accordé', 'Time granted')} n={r.grantedMin} unit="min" />
+                {(ev.agent_off ?? 0) + (ev.clock ?? 0) > 0 && <Row icon={TriangleAlert} text={tr('Agent hors-ligne / horloge changée', 'Agent offline / clock changed')} n={(ev.agent_off ?? 0) + (ev.clock ?? 0)} hot />}
               </ul>
             </CardContent>
           </Card>

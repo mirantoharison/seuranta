@@ -3,9 +3,10 @@ import { Monitor, Moon, Sun } from 'lucide-react'
 import { useTheme } from 'next-themes'
 import { Button } from '@/components/ui/button'
 import { api, store } from '@/lib/api'
+import { tr, lazy } from '@/lib/i18n'
 
 const ORDER = ['system', 'light', 'dark'] as const
-const LABEL = { system: 'Thème : système', light: 'Thème : clair', dark: 'Thème : sombre' } as const
+const LABEL = lazy(() => ({ system: tr('Thème : système', 'Theme: system'), light: tr('Thème : clair', 'Theme: light'), dark: tr('Thème : sombre', 'Theme: dark') } as const))
 const ICON = { system: Monitor, light: Sun, dark: Moon } as const
 
 /** Cycle système → clair → sombre : un seul bouton, pas de menu pour trois choix. */

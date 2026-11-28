@@ -13,6 +13,7 @@ import { useAppIcon } from '@/lib/appIcons'
 import CollapsibleGroup, { DEFAULT_OPEN, useGroupState } from '@/components/CollapsibleGroup'
 import { CATEGORY_COLOR, CATEGORY_LABEL, fmtDuration, groupByDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { tr, locale } from '@/lib/i18n'
 
 /** Briques d'affichage partagées par l'Aperçu parent et la vue enfant : les deux montrent les mêmes chiffres, de la même façon. */
 
@@ -35,7 +36,7 @@ export function AppIcon({ exe, className }: { exe?: string; className?: string }
 }
 
 /** Bouton « actualiser » d'une carte : l'icône tourne le temps du chargement (0,6 s au minimum, pour que le clic se voie). */
-export function RefreshButton({ onClick, label = 'Actualiser' }: { onClick: () => unknown; label?: string }) {
+export function RefreshButton({ onClick, label = tr('Actualiser', 'Refresh') }: { onClick: () => unknown; label?: string }) {
   const [spinning, setSpinning] = useState(false)
   const run = () => {
     setSpinning(true)
@@ -43,7 +44,7 @@ export function RefreshButton({ onClick, label = 'Actualiser' }: { onClick: () =
     Promise.all([Promise.resolve(onClick()).catch(() => undefined), minimum]).finally(() => setSpinning(false))
   }
   return (
-    <Button size="xs" variant="outline" disabled={spinning} onClick={run} aria-label={label || "Actualiser"} title={label || "Actualiser"}>
+    <Button size="xs" variant="outline" disabled={spinning} onClick={run} aria-label={label || tr('Actualiser', 'Refresh')} title={label || tr('Actualiser', 'Refresh')}>
       <RefreshCw className={cn(spinning && 'animate-spin')} aria-hidden />{label}
     </Button>
   )
@@ -70,7 +71,7 @@ export function Title({ icon: Icon, children }: { icon: LucideIcon; children: Re
   return <CardTitle className="flex items-center gap-2"><Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden />{children}</CardTitle>
 }
 
-export const clockOf = (d: Date) => d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+export const clockOf = (d: Date) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 
 /** Minutes depuis minuit pour « HH:MM » ; -1 si invalide. */
 export function minutesOf(hm: string) {
@@ -117,7 +118,7 @@ export function PieChart({ parts, total, caption }: { parts: { cat: string; sec:
   return (
     <div className="flex flex-col items-center gap-4">
       <div className="relative size-44 shrink-0">
-        <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label="Répartition par catégorie">
+        <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-label={tr('Répartition par catégorie', 'Split by category')}>
           {arcs.map(a => (
             <circle key={a.cat} cx="50" cy="50" r={R} fill="none" strokeWidth={hover === a.cat ? 15 : 13}
               strokeDasharray={`${a.dash} ${C - a.dash}`} strokeDashoffset={a.offset}
@@ -168,38 +169,38 @@ export function eventText(e: ActivityEvent) {
   const c = label(e.category)
   switch (e.kind) {
     case 'app': return <><strong>{e.detail}</strong> au premier plan{c && <> · {c}</>}</>
-    case 'folder': return <>Dossier ouvert : <strong>{e.detail}</strong></>
-    case 'warn': { const q = quotaNote(e.detail); return <>Avertissement : {q.main ? `plus que ${q.main} min` : 'bientôt la limite'} de {q.exe ? <strong>{q.exe}.exe</strong> : c}{q.note}</> }
-    case 'block': { const q = quotaNote(e.detail); return q.exe ? <><strong>{q.exe}.exe</strong> bloqué : quota de l’application atteint{q.note}</> : <>{c} bloqué : limite atteinte{q.note}</> }
-    case 'lock': return <>Verrouillage de la session (heure du coucher)</>
-    case 'agent_off': return <>L’agent ne répond plus (PC éteint, réseau coupé ou agent arrêté){e.detail === 'bed' ? ' — pendant l’heure du coucher' : ''}</>
-    case 'agent_on': return <>L’agent est de retour{Number(e.detail) > 0 ? ` après ${fmtDuration(Number(e.detail) * 60)} de silence` : ''}</>
-    case 'clock': return <>L’horloge du PC est décalée de {Math.abs(Number(e.detail))} min ({Number(e.detail) > 0 ? 'en avance' : 'en retard'}) : l’heure a peut-être été changée</>
+    case 'folder': return <>{tr('Dossier ouvert :', 'Folder opened:')}{' '}<strong>{e.detail}</strong></>
+    case 'warn': { const q = quotaNote(e.detail); return <>Avertissement : {q.main ? tr(`plus que ${q.main} min`, `only ${q.main} min left`) : tr('bientôt la limite', 'limit soon')} de {q.exe ? <strong>{q.exe}.exe</strong> : c}{q.note}</> }
+    case 'block': { const q = quotaNote(e.detail); return q.exe ? <><strong>{q.exe}.exe</strong> {tr(`bloqué : quota de l’application atteint${q.note}`, `blocked: application quota reached${q.note}`)}</> : <>{tr(`${c} bloqué : limite atteinte${q.note}`, `${c} blocked: limit reached${q.note}`)}</> }
+    case 'lock': return <>{tr('Verrouillage de la session (heure du coucher)', 'Session locked (bedtime)')}</>
+    case 'agent_off': return <>{tr(`L’agent ne répond plus (PC éteint, réseau coupé ou agent arrêté)${e.detail === 'bed' ? ' — pendant l’heure du coucher' : ''}`, `The agent no longer responds (PC off, network down or agent stopped)${e.detail === 'bed' ? ' — during bedtime' : ''}`)}</>
+    case 'agent_on': return <>L’agent est de retour{Number(e.detail) > 0 ? tr(` après ${fmtDuration(Number(e.detail) * 60)} de silence`, ` after ${fmtDuration(Number(e.detail) * 60)} of silence`) : ''}</>
+    case 'clock': return <>{tr(`L’horloge du PC est décalée de ${Math.abs(Number(e.detail))} min (${Number(e.detail) > 0 ? 'en avance' : 'en retard'}) : l’heure a peut-être été changée`, `The PC clock is off by ${Math.abs(Number(e.detail))} min (${Number(e.detail) > 0 ? 'ahead' : 'behind'}): the time may have been changed`)}</>
     case 'gate': {
       const [kind, until] = (e.detail ?? '').split('|')
-      const at = until ? new Date(Number(until) * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ''
-      if (kind === 'request') return <>Demande d’accès au PC</>
-      if (kind === 'revoked') return <>Accès au PC retiré</>
-      return <>Accès au PC accordé jusqu’à {at}{({ code: ' (code à usage unique)', totp: ' (authentificateur)', pin: ' (PIN)' } as Record<string, string>)[kind] ?? ''}</>
+      const at = until ? new Date(Number(until) * 1000).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : ''
+      if (kind === 'request') return <>{tr('Demande d’accès au PC', 'PC access request')}</>
+      if (kind === 'revoked') return <>{tr('Accès au PC retiré', 'PC access revoked')}</>
+      return <>Accès au PC accordé jusqu’à {at}{({ code: tr(' (code à usage unique)', '(one-time code)'), totp: ' (authentificateur)', pin: ' (PIN)' } as Record<string, string>)[kind] ?? ''}</>
     }
-    case 'break': return <>Rappel de pause envoyé</>
-    case 'newapp': return <>Nouvelle application : <strong>{e.detail}.exe</strong>{c && <> (classée « {c} »)</>}</>
-    case 'newdevice': return <>Nouvel ordinateur connecté : <strong>{e.detail}</strong></>
-    case 'vm': return <>L’agent tourne dans une machine virtuelle : {e.detail}</>
-    case 'guest': return Number(e.detail) > 0 ? <>Mode invité lancé pour {fmtDuration(Number(e.detail) * 60)}</> : <>Mode invité arrêté</>
-    case 'netpause': return Number(e.detail) > 0 ? <>Internet coupé pour {fmtDuration(Number(e.detail) * 60)}</> : <>Internet rétabli</>
+    case 'break': return <>{tr('Rappel de pause envoyé', 'Break reminder sent')}</>
+    case 'newapp': return <>{tr('Nouvelle application :', 'New application:')}{' '}<strong>{e.detail}.exe</strong>{c && <> (classée « {c} »)</>}</>
+    case 'newdevice': return <>{tr('Nouvel ordinateur connecté :', 'New computer connected:')}{' '}<strong>{e.detail}</strong></>
+    case 'vm': return <>{tr(`L’agent tourne dans une machine virtuelle : ${e.detail}`, `The agent is running in a virtual machine: ${e.detail}`)}</>
+    case 'guest': return Number(e.detail) > 0 ? <>Mode invité lancé pour {fmtDuration(Number(e.detail) * 60)}</> : <>{tr('Mode invité arrêté', 'Guest mode stopped')}</>
+    case 'netpause': return Number(e.detail) > 0 ? <>Internet coupé pour {fmtDuration(Number(e.detail) * 60)}</> : <>{tr('Internet rétabli', 'Internet restored')}</>
     case 'threshold': {
       const [kind, a, limit] = (e.detail ?? '').split('|')
-      return kind === 'streak' ? <>Seuil de {fmtDuration(Number(limit) * 60)} dépassé {a} jours de suite</> : <>Seuil atteint : {fmtDuration(Number(a) * 60)} d’écran aujourd’hui (seuil {fmtDuration(Number(limit) * 60)})</>
+      return kind === 'streak' ? <>{tr(`Seuil de ${fmtDuration(Number(limit) * 60)} dépassé ${a} jours de suite`, `Threshold of ${fmtDuration(Number(limit) * 60)} exceeded ${a} days in a row`)}</> : <>{tr(`Seuil atteint : ${fmtDuration(Number(a) * 60)} d’écran aujourd’hui (seuil ${fmtDuration(Number(limit) * 60)})`, `Threshold reached: ${fmtDuration(Number(a) * 60)} of screen time today (threshold ${fmtDuration(Number(limit) * 60)})`)}</>
     }
     case 'anomaly': {
       const [kind, a, avg] = (e.detail ?? '').split('|')
-      return kind === 'night' ? <>Usage de nuit inhabituel (vers {a} h)</> : <>Journée inhabituelle : {fmtDuration(Number(a) * 60)} (la moyenne est de {fmtDuration(Number(avg) * 60)})</>
+      return kind === 'night' ? <>{tr(`Usage de nuit inhabituel (vers ${a} h)`, `Unusual night use (around ${a} h)`)}</> : <>{tr(`Journée inhabituelle : ${fmtDuration(Number(a) * 60)} (la moyenne est de ${fmtDuration(Number(avg) * 60)})`, `Unusual day: ${fmtDuration(Number(a) * 60)} (the average is ${fmtDuration(Number(avg) * 60)})`)}</>
     }
-    case 'focus': return <>Mode concentration : <strong>{e.detail}.exe</strong> fermée</>
-    case 'request': return <>Demande de +{e.detail} min de {c}</>
-    case 'granted': return <>+{e.detail} min de {c} accordées</>
-    case 'denied': return <>Demande de +{e.detail} min de {c} refusée</>
+    case 'focus': return <>{tr('Mode concentration :', 'Focus mode:')}{' '}<strong>{e.detail}.exe</strong>{' '}{tr('fermée', 'closed')}</>
+    case 'request': return <>{tr(`Demande de +${e.detail} min de ${c}`, `Request for +${e.detail} min of ${c}`)}</>
+    case 'granted': return <>{tr(`+${e.detail} min de ${c} accordées`, `+${e.detail} min of ${c} granted`)}</>
+    case 'denied': return <>{tr(`Demande de +${e.detail} min de ${c} refusée`, `Request for +${e.detail} min of ${c} denied`)}</>
   }
 }
 
@@ -286,12 +287,12 @@ export function EventList({ events, hhmm, className = 'max-h-72', grouped }: { e
         ))}
       </div>
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] text-muted-foreground">{shown.length} sur {events.length} événement{events.length > 1 ? 's' : ''}</span>
+        <span className="text-[11px] text-muted-foreground">{tr(`${shown.length} sur ${events.length} événement${events.length > 1 ? 's' : ''}`, `${shown.length} of ${events.length} event${events.length > 1 ? 's' : ''}`)}</span>
         {events.length > pageSize && <TablePagination page={safePage} totalPages={totalPages} onPageChange={setPage} />}
         <span className="flex items-center gap-1.5">
-          <Label htmlFor="events-page-size" className="mb-0 text-[11px] text-muted-foreground">Taille</Label>
+          <Label htmlFor="events-page-size" className="mb-0 text-[11px] text-muted-foreground">{tr('Taille', 'Size')}</Label>
           <Select value={String(pageSize)} onValueChange={v => { if (v) { setPageSize(Number(v)); setPage(1) } }}>
-            <SelectTrigger size="sm" className="h-7 w-16 text-xs" id="events-page-size" aria-label="Événements par page"><SelectValue /></SelectTrigger>
+            <SelectTrigger size="sm" className="h-7 w-16 text-xs" id="events-page-size" aria-label={tr('Événements par page', 'Events per page')}><SelectValue /></SelectTrigger>
             <SelectContent side="top" alignItemWithTrigger={false} align="end">
               {[10, 20, 50, 100].map(n => <SelectItem key={n} value={String(n)} className="text-xs">{n}</SelectItem>)}
             </SelectContent>

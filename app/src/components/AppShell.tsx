@@ -1,7 +1,8 @@
-import icon from '@/assets/monitor-icon.png'
+import icon from '@/assets/seuranta-icon.png'
 import { useState, type ComponentType, type ReactNode } from 'react'
 import { Menu } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 export interface NavItem {
   id: string
@@ -11,7 +12,7 @@ export interface NavItem {
   count?: number
 }
 
-const COLLAPSED_KEY = 'monitor.sidebar-collapsed'
+const COLLAPSED_KEY = 'seuranta.sidebar-collapsed'
 
 /** Lu une seule fois à l'init : la barre garde son état d'un lancement à l'autre. */
 function readCollapsed() {
@@ -84,12 +85,12 @@ export default function AppShell({ items, footerItems = [], activeId, onSelect, 
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-background text-xs text-foreground">
       <div className="flex min-h-0 flex-1">
-        <nav aria-label="Navigation" className={cn('flex shrink-0 flex-col justify-between py-2 transition-[width]', collapsed ? 'w-14 px-1.5' : 'w-56 px-2')}>
+        <nav aria-label={tr('Navigation', 'Navigation')} className={cn('flex shrink-0 flex-col justify-between py-2 transition-[width]', collapsed ? 'w-14 px-1.5' : 'w-56 px-2')}>
           <div className="flex flex-col gap-0.5">
-            <button type="button" onClick={toggle} aria-label={collapsed ? 'Déplier la barre latérale' : 'Replier la barre latérale'}
+            <button type="button" onClick={toggle} aria-label={collapsed ? tr('Déplier la barre latérale', 'Expand the sidebar') : tr('Replier la barre latérale', 'Collapse the sidebar')}
               className="mb-2 flex h-9 w-full items-center gap-3 rounded-md px-3 text-foreground/80 outline-none transition-colors hover:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring">
               <Menu className="size-4 shrink-0" />
-              {!collapsed && <><img src={icon} alt="" className="size-5 shrink-0 object-contain" /><span className="font-semibold tracking-tight">Monitor</span></>}
+              {!collapsed && <><img src={icon} alt="" className="size-5 shrink-0 object-contain" /><span className="font-semibold tracking-tight">Seuranta</span></>}
             </button>
             {items.map(it => <NavButton key={it.id} item={it} active={it.id === activeId} collapsed={collapsed} onSelect={onSelect} />)}
           </div>

@@ -7,6 +7,7 @@ import type { Child } from '@/lib/api'
 import { CATEGORIES, fmtDuration } from '@/lib/format'
 import { hasWeekendBed, nightLength } from '@/lib/schedule'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 const fmtLimit = (min: number) => fmtDuration(min * 60)
 
@@ -16,7 +17,7 @@ const fmtLimit = (min: number) => fmtDuration(min * 60)
  * IMPORTANT : pour les quotas, le week-end = samedi et dimanche ; pour les nuits, ce sont celles du vendredi
  * et du samedi (une nuit appartient au jour où elle commence) — même règle que le serveur (cf. internal/api).
  */
-export default function LimitsSummary({ child, limitsAll, now, title = 'Tes limites : semaine et week-end', description = 'Ce n’est pas pareil tous les jours : choisis un onglet pour voir ce qui t’attend.' }: {
+export default function LimitsSummary({ child, limitsAll, now, title = tr('Tes limites : semaine et week-end', 'Your limits: weekdays and weekends'), description = tr('Ce n’est pas pareil tous les jours : choisis un onglet pour voir ce qui t’attend.', 'It is not the same every day: pick a tab to see what to expect.') }: {
   child: Child; limitsAll?: { week: Record<string, number>; weekend: Record<string, number> }; now: Date; title?: string; description?: string
 }) {
   const quotasDiffer = !!child.limitsWe && !!limitsAll
@@ -41,10 +42,10 @@ export default function LimitsSummary({ child, limitsAll, now, title = 'Tes limi
       </CardHeader>
       <CardContent className="space-y-6">
         {quotasDiffer && (
-          <section className="space-y-3" aria-label="Quotas">
-            <div className="flex items-center gap-2 font-medium"><Hourglass className="size-4 text-muted-foreground" aria-hidden />Temps par jour</div>
-            <DayTabs value={quotaTab} onChange={setQuotaTab} today={todayQuotas} todayLabel="aujourd’hui" ariaLabel="Quotas à afficher"
-              weekDays="lundi au vendredi" weekendDays="samedi et dimanche" />
+          <section className="space-y-3" aria-label={tr('Quotas', 'Quotas')}>
+            <div className="flex items-center gap-2 font-medium"><Hourglass className="size-4 text-muted-foreground" aria-hidden />{tr('Temps par jour', 'Time per day')}</div>
+            <DayTabs value={quotaTab} onChange={setQuotaTab} today={todayQuotas} todayLabel={tr('aujourd’hui', 'today')} ariaLabel={tr('Quotas à afficher', 'Quotas to show')}
+              weekDays={tr('lundi au vendredi', 'Monday to Friday')} weekendDays={tr('samedi et dimanche', 'Saturday and Sunday')} />
             <ul className="divide-y divide-foreground/15 border-y border-foreground/15">
               {CATEGORIES.map(c => {
                 const min = limits[c] ?? 0
@@ -52,7 +53,7 @@ export default function LimitsSummary({ child, limitsAll, now, title = 'Tes limi
                   <li key={c} className="flex items-center gap-2 py-2">
                     <CatIcon cat={c} className="size-5" />
                     <span className="mr-auto font-medium">{label(c)}</span>
-                    <span className={cn('tabular-nums', min > 0 ? 'font-semibold' : 'text-muted-foreground')}>{min > 0 ? fmtLimit(min) : 'Aucune limite'}</span>
+                    <span className={cn('tabular-nums', min > 0 ? 'font-semibold' : 'text-muted-foreground')}>{min > 0 ? fmtLimit(min) : tr('Aucune limite', 'No limit')}</span>
                   </li>
                 )
               })}
@@ -61,13 +62,13 @@ export default function LimitsSummary({ child, limitsAll, now, title = 'Tes limi
         )}
 
         {nightsDiffer && (
-          <section className="space-y-3" aria-label="Nuit">
-            <div className="flex items-center gap-2 font-medium"><BedDouble className="size-4 text-muted-foreground" aria-hidden />Nuit</div>
-            <DayTabs value={nightTab} onChange={setNightTab} today={todayNight} todayLabel="ce soir" ariaLabel="Horaires de nuit à afficher"
-              weekDays="nuits du dimanche au jeudi" weekendDays="nuits du vendredi et du samedi" />
+          <section className="space-y-3" aria-label={tr('Nuit', 'Night')}>
+            <div className="flex items-center gap-2 font-medium"><BedDouble className="size-4 text-muted-foreground" aria-hidden />{tr('Nuit', 'Night')}</div>
+            <DayTabs value={nightTab} onChange={setNightTab} today={todayNight} todayLabel="ce soir" ariaLabel={tr('Horaires de nuit à afficher', 'Night hours to show')}
+              weekDays={tr('nuits du dimanche au jeudi', 'Sunday to Thursday nights')} weekendDays={tr('nuits du vendredi et du samedi', 'Friday and Saturday nights')} />
             {length > 0 ? (
               <div className="grid gap-3 sm:grid-cols-2">
-                {([[BedDouble, 'Heure de coucher', start], [Sun, 'Heure de lever', end]] as const).map(([Icon, title, value]) => (
+                {([[BedDouble, tr('Heure de coucher', 'Bedtime'), start], [Sun, tr('Heure de lever', 'Wake-up time'), end]] as const).map(([Icon, title, value]) => (
                   <div key={title} className="flex items-center gap-3 border p-2.5">
                     <Icon className="size-5 shrink-0 text-muted-foreground" aria-hidden />
                     <span className="min-w-0">
@@ -77,9 +78,9 @@ export default function LimitsSummary({ child, limitsAll, now, title = 'Tes limi
                   </div>
                 ))}
               </div>
-            ) : <p className="text-muted-foreground">Pas de verrouillage de nuit.</p>}
+            ) : <p className="text-muted-foreground">{tr('Pas de verrouillage de nuit.', 'No night lock.')}</p>}
             {length > 0 && (
-              <p className="flex items-center gap-1.5 text-muted-foreground"><Timer className="size-3.5 shrink-0" aria-hidden />Verrouillé pendant {fmtDuration(length * 60)}.</p>
+              <p className="flex items-center gap-1.5 text-muted-foreground"><Timer className="size-3.5 shrink-0" aria-hidden />{tr(`Verrouillé pendant ${fmtDuration(length * 60)}.`, `Locked for ${fmtDuration(length * 60)}.`)}</p>
             )}
           </section>
         )}

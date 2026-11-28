@@ -9,9 +9,10 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api, type ParentAccount } from '@/lib/api'
 import { usePoll } from '@/lib/usePoll'
+import { tr, lazy } from '@/lib/i18n'
 
-const ROLES = { admin: 'Administrateur', limited: 'Limité' } as const
-const ROLE_HINT = { admin: 'peut tout régler', limited: 'répond aux demandes de temps, le reste en lecture seule' } as const
+const ROLES = lazy(() => ({ admin: tr('Administrateur', 'Administrator'), limited: tr('Limité', 'Limited') } as const))
+const ROLE_HINT = lazy(() => ({ admin: tr('peut tout régler', 'can change everything'), limited: tr('répond aux demandes de temps, le reste en lecture seule', 'answers time requests, everything else read-only') } as const))
 
 /**
  * Comptes parents : chacun a son code, et le journal des modifications dit qui a changé quoi.
@@ -36,41 +37,41 @@ export default function ParentsCard() {
   return (
     <Card>
       <CardHeader>
-        <Title icon={UserCog}>Comptes parents</Title>
-        <CardDescription>Chaque parent a son propre code. {isAdmin ? '' : 'Seul un administrateur peut les gérer.'}</CardDescription>
+        <Title icon={UserCog}>{tr('Comptes parents', 'Parent accounts')}</Title>
+        <CardDescription>{tr('Chaque parent a son propre code. ', 'Each parent has their own code. ')}{isAdmin ? '' : tr('Seul un administrateur peut les gérer.', 'Only an administrator can manage them.')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <ul className="divide-y divide-foreground/15 border-y border-foreground/15">
           {(list.data ?? []).map(p => (
             <li key={p.id} className="flex items-center gap-3 py-2">
-              <span className="flex-1 font-medium">{p.name}{p.name === who.data?.name && <span className="ml-2 text-muted-foreground">(toi)</span>}</span>
+              <span className="flex-1 font-medium">{p.name}{p.name === who.data?.name && <span className="ml-2 text-muted-foreground">{tr('(toi)', '(you)')}</span>}</span>
               <span className="text-muted-foreground">{ROLES[p.role]}</span>
               {isAdmin && p.id !== 0 && <Button variant="ghost" size="icon-sm" aria-label={`Supprimer ${p.name}`} onClick={() => void remove(p)}><Trash2 /></Button>}
             </li>
           ))}
         </ul>
-        {isAdmin && <Button variant="outline" onClick={() => { setName(''); setPin(''); setRole('limited'); setAdding(true) }}><Plus />Ajouter un parent</Button>}
+        {isAdmin && <Button variant="outline" onClick={() => { setName(''); setPin(''); setRole('limited'); setAdding(true) }}><Plus />{tr('Ajouter un parent', 'Add a parent')}</Button>}
       </CardContent>
 
       <Dialog open={adding} onOpenChange={setAdding}>
         <DialogContent>
           <form onSubmit={e => { e.preventDefault(); if (name.trim() && pin.length >= 4) void add() }} className="grid gap-4">
             <DialogHeader>
-              <DialogTitle>Ajouter un parent</DialogTitle>
-              <DialogDescription>Il se connecte avec son propre code (4 caractères minimum), différent des autres.</DialogDescription>
+              <DialogTitle>{tr('Ajouter un parent', 'Add a parent')}</DialogTitle>
+              <DialogDescription>{tr('Il se connecte avec son propre code (4 caractères minimum), différent des autres.', 'They sign in with their own code (4 characters minimum), different from the others.')}</DialogDescription>
             </DialogHeader>
-            <Input autoFocus value={name} maxLength={40} onChange={e => setName(e.target.value)} placeholder="Nom" aria-label="Nom" />
-            <Input value={pin} type="password" autoComplete="new-password" onChange={e => setPin(e.target.value)} placeholder="Code" aria-label="Code" />
+            <Input autoFocus value={name} maxLength={40} onChange={e => setName(e.target.value)} placeholder={tr('Nom', 'Name')} aria-label={tr('Nom', 'Name')} />
+            <Input value={pin} type="password" autoComplete="new-password" onChange={e => setPin(e.target.value)} placeholder={tr('Code', 'Code')} aria-label={tr('Code', 'Code')} />
             <Select value={role} onValueChange={v => { if (v) setRole(v as ParentAccount['role']) }}>
-              <SelectTrigger aria-label="Rôle" className="w-full"><SelectValue>{ROLES[role]}</SelectValue></SelectTrigger>
+              <SelectTrigger aria-label={tr('Rôle', 'Role')} className="w-full"><SelectValue>{ROLES[role]}</SelectValue></SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
                 {(Object.keys(ROLES) as ParentAccount['role'][]).map(r => <SelectItem key={r} value={r}><span className="flex flex-col"><span>{ROLES[r]}</span><span className="text-muted-foreground">{ROLE_HINT[r]}</span></span></SelectItem>)}
               </SelectContent>
             </Select>
             <p className="text-muted-foreground">{ROLE_HINT[role][0].toUpperCase() + ROLE_HINT[role].slice(1)}.</p>
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setAdding(false)}>Annuler</Button>
-              <Button type="submit" disabled={!name.trim() || pin.length < 4}>Ajouter</Button>
+              <Button type="button" variant="outline" onClick={() => setAdding(false)}>{tr('Annuler', 'Cancel')}</Button>
+              <Button type="submit" disabled={!name.trim() || pin.length < 4}>{tr('Ajouter', 'Add')}</Button>
             </DialogFooter>
           </form>
         </DialogContent>

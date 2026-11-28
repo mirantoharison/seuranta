@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/
 import { Input } from '@/components/ui/input'
 import { api, type Goal, type GoalProgress, type Heatmap, type TimedFlag, type TimeWindow } from '@/lib/api'
 import { CATEGORIES, CATEGORY_LABEL, fmtMin } from '@/lib/format'
-import { tr, useLang } from '@/lib/i18n'
+import { tr, useLang, locale } from '@/lib/i18n'
 import { cn } from '@/lib/utils'
 
 const err = (e: unknown) => toast.error((e as Error).message)
@@ -24,7 +24,7 @@ const catName = (c: string) => (c === 'all' ? tr('Tout l’écran', 'All screen 
 
 /** Boutons de durée rapide qui lancent (ou arrêtent) un état temporaire du serveur : invité, pause d'internet. */
 function TimedRow({ icon: Icon, title, hint, flag, durations, onStart }: { icon: typeof Clock4; title: string; hint: string; flag: TimedFlag | null; durations: number[]; onStart: (m: number) => void }) {
-  const until = flag?.until ? new Date(flag.until * 1000).toLocaleTimeString(tr('fr-FR', 'en-GB'), { hour: '2-digit', minute: '2-digit' }) : ''
+  const until = flag?.until ? new Date(flag.until * 1000).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' }) : ''
   return (
     <div className={cn('flex flex-wrap items-center gap-3 border p-3', flag?.active && 'border-brand bg-brand/5')}>
       <Icon className={cn('size-5 shrink-0', flag?.active ? 'text-brand' : 'text-muted-foreground')} aria-hidden />
@@ -54,8 +54,8 @@ export function TempAccessCard({ childId, name }: { childId: number; name: strin
       <CardHeader>
         <Title icon={UserRoundCheck}>{tr('Accès temporaire', 'Temporary access')} · {name}</Title>
         <CardDescription>
-          {tr('Le mode invité lève le coucher, les quotas, la concentration et les plages horaires pour une durée donnée (le temps reste mesuré). La pause d’internet coupe le réseau du PC, sauf vers Monitor.',
-            'Guest mode lifts bedtime, quotas, focus and time windows for a set time (usage is still measured). Internet pause cuts the PC’s network, except to Monitor.')}
+          {tr('Le mode invité lève le coucher, les quotas, la concentration et les plages horaires pour une durée donnée (le temps reste mesuré). La pause d’internet coupe le réseau du PC, sauf vers Seuranta.',
+            'Guest mode lifts bedtime, quotas, focus and time windows for a set time (usage is still measured). Internet pause cuts the PC’s network, except to Seuranta.')}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -228,7 +228,7 @@ export function KidExtras() {
     const t = setInterval(() => { if (!document.hidden) load() }, 30_000)
     return () => clearInterval(t)
   }, [])
-  const at = (f: TimedFlag | null) => new Date((f?.until ?? 0) * 1000).toLocaleTimeString(tr('fr-FR', 'en-GB'), { hour: '2-digit', minute: '2-digit' })
+  const at = (f: TimedFlag | null) => new Date((f?.until ?? 0) * 1000).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
   const cats = [...new Set(rules.map(r => r.category))]
   return (
     <>

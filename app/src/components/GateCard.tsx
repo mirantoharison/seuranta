@@ -11,13 +11,14 @@ import { api, type GateCfg, type GateView } from '@/lib/api'
 import { fmtMin } from '@/lib/format'
 import { TIME_RE } from '@/lib/schedule'
 import { cn } from '@/lib/utils'
+import { tr, locale, lazy } from '@/lib/i18n'
 
-const DAYS = [
-  { id: 1, short: 'L', name: 'lundi' }, { id: 2, short: 'M', name: 'mardi' }, { id: 3, short: 'M', name: 'mercredi' },
-  { id: 4, short: 'J', name: 'jeudi' }, { id: 5, short: 'V', name: 'vendredi' }, { id: 6, short: 'S', name: 'samedi' }, { id: 0, short: 'D', name: 'dimanche' },
-]
+const DAYS = lazy(() => [
+  { id: 1, short: tr('L', 'M'), name: tr('lundi', 'Monday') }, { id: 2, short: tr('M', 'T'), name: tr('mardi', 'Tuesday') }, { id: 3, short: tr('M', 'W'), name: tr('mercredi', 'Wednesday') },
+  { id: 4, short: tr('J', 'T'), name: tr('jeudi', 'Thursday') }, { id: 5, short: tr('V', 'F'), name: tr('vendredi', 'Friday') }, { id: 6, short: tr('S', 'S'), name: tr('samedi', 'Saturday') }, { id: 0, short: tr('D', 'S'), name: tr('dimanche', 'Sunday') },
+])
 const DURATIONS = [30, 60, 90, 120, 180, 240, 360]
-export const hhmm = (unix: number) => new Date(unix * 1000).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+export const hhmm = (unix: number) => new Date(unix * 1000).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit' })
 const pick = (v: GateView): GateCfg => ({ enabled: v.enabled, defaultMin: v.defaultMin, auto: v.auto, allowRequest: v.allowRequest, allowCode: v.allowCode, allowTotp: v.allowTotp, allowPin: v.allowPin, allowPasskey: v.allowPasskey, selfMin: v.selfMin })
 
 function DurSelect({ value, onChange, aria }: { value: number; onChange: (n: number) => void; aria: string }) {
@@ -54,16 +55,16 @@ export default function GateCard({ childId, name }: { childId: number; name: str
   const hasMethod = draft.allowRequest || draft.allowCode || draft.allowTotp || draft.allowPin || draft.allowPasskey
   const valid = (!draft.enabled || hasMethod) && draft.auto.every(w => TIME_RE.test(w.start) && TIME_RE.test(w.end) && w.start < w.end && w.days.length > 0)
   const run = async (fn: () => Promise<void>, ok: string) => { try { await fn(); toast.success(ok) } catch (e) { toast.error((e as Error).message) } }
-  const approve = (m: number) => run(async () => { apply(await api.approveGate(childId, m), false) }, m ? `Accès accordé pour ${fmtMin(m)}` : 'Accès retiré')
-  const save = async () => { setSaving(true); await run(async () => { apply(await api.setGate(childId, draft)) }, 'Écran d’accès enregistré'); setSaving(false) }
-  const savePin = (pin: string) => run(async () => { apply(await api.setGatePin(childId, pin), false); setPin('') }, pin ? 'PIN enregistré' : 'PIN retiré')
-  const makeCode = () => run(async () => { setCode(await api.gateCode(childId, dur)) }, 'Code créé')
+  const approve = (m: number) => run(async () => { apply(await api.approveGate(childId, m), false) }, m ? tr(`Accès accordé pour ${fmtMin(m)}`, `Access granted for ${fmtMin(m)}`) : tr('Accès retiré', 'Access revoked'))
+  const save = async () => { setSaving(true); await run(async () => { apply(await api.setGate(childId, draft)) }, tr('Écran d’accès enregistré', 'Access screen saved')); setSaving(false) }
+  const savePin = (pin: string) => run(async () => { apply(await api.setGatePin(childId, pin), false); setPin('') }, pin ? 'PIN enregistré' : tr('PIN retiré', 'PIN removed'))
+  const makeCode = () => run(async () => { setCode(await api.gateCode(childId, dur)) }, tr('Code créé', 'Code created'))
   const setWin = (i: number, patch: Partial<GateCfg['auto'][number]>) => setDraft(d => d && ({ ...d, auto: d.auto.map((w, j) => (j === i ? { ...w, ...patch } : w)) }))
 
   const st = view.status
   const state = !view.enabled ? null : st.required
-    ? { icon: LockKeyhole, text: st.pending ? `${name} demande l’accès` : 'PC verrouillé : en attente de validation', tone: st.pending ? 'border-hot/50 bg-hot/10' : 'border-warn/50 bg-warn/10' }
-    : { icon: LockKeyholeOpen, text: `Accès validé jusqu’à ${hhmm(st.until ?? 0)}${st.auto ? ' (plage automatique)' : ''}`, tone: 'border-ok/50 bg-ok/10' }
+    ? { icon: LockKeyhole, text: st.pending ? tr(`${name} demande l’accès`, `${name} asks for access`) : tr('PC verrouillé : en attente de validation', 'PC locked: waiting for approval'), tone: st.pending ? 'border-hot/50 bg-hot/10' : 'border-warn/50 bg-warn/10' }
+    : { icon: LockKeyholeOpen, text: tr(`Accès validé jusqu’à ${hhmm(st.until ?? 0)}${st.auto ? ' (plage automatique)' : ''}`, `Access approved until ${hhmm(st.until ?? 0)}${st.auto ? ' (automatic range)' : ''}`), tone: 'border-ok/50 bg-ok/10' }
 
   const nbMethods = [draft.allowTotp, draft.allowPin, draft.allowPasskey, draft.allowRequest, draft.allowCode].filter(Boolean).length
   const setCfg = (patch: Partial<GateCfg>) => setDraft(d => d && ({ ...d, ...patch }))
@@ -74,14 +75,14 @@ export default function GateCard({ childId, name }: { childId: number; name: str
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
-            <Title icon={LockKeyhole}>Écran d’accès · {name}</Title>
+            <Title icon={LockKeyhole}>{tr(`Écran d’accès · ${name}`, `Access screen · ${name}`)}</Title>
             <label className="flex items-center gap-2 font-medium">
-              {draft.enabled ? 'Activé' : 'Désactivé'}
-              <Switch checked={draft.enabled} aria-label="Activer l’écran d’accès" onCheckedChange={enabled => setCfg({ enabled })} />
+              {draft.enabled ? tr('Activé', 'On') : tr('Désactivé', 'Off')}
+              <Switch checked={draft.enabled} aria-label={tr('Activer l’écran d’accès', 'Turn on the access screen')} onCheckedChange={enabled => setCfg({ enabled })} />
             </label>
           </div>
           <CardDescription>
-            Quand il est activé, le PC de {name} reste bloqué par un écran plein écran tant que l’accès n’est pas validé. Le blocage est décidé par le serveur.
+            {tr(`Quand il est activé, le PC de ${name} reste bloqué par un écran plein écran tant que l’accès n’est pas validé. Le blocage est décidé par le serveur.`, `When turned on, ${name}’s PC stays blocked by a full-screen display until access is approved. The server decides the blocking.`)}
           </CardDescription>
         </CardHeader>
         {state && (
@@ -91,11 +92,11 @@ export default function GateCard({ childId, name }: { childId: number; name: str
               <span className="mr-auto font-medium">{state.text}</span>
               {st.required ? (
                 <>
-                  <DurSelect aria="Durée de l’accès" value={dur} onChange={setDur} />
-                  <Button onClick={() => void approve(dur)}><LockKeyholeOpen />Accepter</Button>
+                  <DurSelect aria={tr('Durée de l’accès', 'Access length')} value={dur} onChange={setDur} />
+                  <Button onClick={() => void approve(dur)}><LockKeyholeOpen />{tr('Accepter', 'Accept')}</Button>
                 </>
               ) : (
-                <Button variant="outline" onClick={() => void approve(0)}><ShieldOff />Retirer l’accès</Button>
+                <Button variant="outline" onClick={() => void approve(0)}><ShieldOff />{tr('Retirer l’accès', 'Revoke access')}</Button>
               )}
             </div>
           </CardContent>
@@ -105,31 +106,30 @@ export default function GateCard({ childId, name }: { childId: number; name: str
       {/* 2. Outils du parent : codes à donner à l'enfant. */}
       <Card>
         <CardHeader>
-          <Title icon={KeyRound}>Codes du parent</Title>
-          <CardDescription>À communiquer à {name} pour lui ouvrir l’accès sans passer par ses propres codes.</CardDescription>
+          <Title icon={KeyRound}>{tr('Codes du parent', 'Parent codes')}</Title>
+          <CardDescription>{tr(`À communiquer à ${name} pour lui ouvrir l’accès sans passer par ses propres codes.`, `To give to ${name} so you can open access without going through their own codes.`)}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           {view.allowCode ? (
             <div className="space-y-3">
               <div className="flex flex-wrap items-center gap-3">
-                <span>Code à usage unique pour</span>
-                <DurSelect aria="Durée du code" value={dur} onChange={setDur} />
-                <Button variant="outline" onClick={() => void makeCode()}>Créer un code</Button>
+                <span>{tr('Code à usage unique pour', 'One-time code for')}</span>
+                <DurSelect aria={tr('Durée du code', 'Code length')} value={dur} onChange={setDur} />
+                <Button variant="outline" onClick={() => void makeCode()}>{tr('Créer un code', 'Create a code')}</Button>
               </div>
               {code && (
                 <div className="flex flex-wrap items-center gap-3 border p-3">
                   <span className="text-3xl font-semibold tracking-[0.3em] tabular-nums">{code.code}</span>
-                  <span className="mr-auto text-muted-foreground">valable jusqu’à {hhmm(code.expiresAt)} · {fmtMin(code.minutes)} d’accès · une seule utilisation</span>
-                  <Button variant="ghost" size="icon-sm" aria-label="Copier le code" onClick={() => void navigator.clipboard?.writeText(code.code).then(() => toast.success('Code copié'))}><Copy /></Button>
+                  <span className="mr-auto text-muted-foreground">{tr(`valable jusqu’à ${hhmm(code.expiresAt)} · ${fmtMin(code.minutes)} d’accès · une seule utilisation`, `valid until ${hhmm(code.expiresAt)} · ${fmtMin(code.minutes)} of access · single use`)}</span>
+                  <Button variant="ghost" size="icon-sm" aria-label={tr('Copier le code', 'Copy the code')} onClick={() => void navigator.clipboard?.writeText(code.code).then(() => toast.success(tr('Code copié', 'Code copied')))}><Copy /></Button>
                 </div>
               )}
             </div>
           ) : (
-            <p className="text-muted-foreground">Les codes à usage unique sont désactivés : active-les dans « Façons de valider » puis enregistre.</p>
+            <p className="text-muted-foreground">{tr('Les codes à usage unique sont désactivés : active-les dans « Façons de valider » puis enregistre.', 'One-time codes are turned off: enable them in “Ways to validate”, then save.')}</p>
           )}
-          <div className="border-t pt-3 text-muted-foreground">
-            Code de secours du jour : <strong className="tracking-widest text-foreground tabular-nums">{view.backupCode}</strong>
-            <p>Marche aussi sans réseau (le PC le calcule lui-même) et ouvre {fmtMin(120)} sur ce PC. À donner seulement si le serveur est injoignable.</p>
+          <div className="border-t pt-3 text-muted-foreground">{tr('Code de secours du jour :', 'Today’s backup code:')}{' '}<strong className="tracking-widest text-foreground tabular-nums">{view.backupCode}</strong>
+            <p>{tr(`Marche aussi sans réseau (le PC le calcule lui-même) et ouvre ${fmtMin(120)} sur ce PC. À donner seulement si le serveur est injoignable.`, `Also works offline (the PC computes it itself) and opens ${fmtMin(120)} on this PC. Give it only if the server is unreachable.`)}</p>
           </div>
         </CardContent>
       </Card>
@@ -137,87 +137,87 @@ export default function GateCard({ childId, name }: { childId: number; name: str
       {/* 3. Façons de valider, regroupées selon qui agit. */}
       <Card>
         <CardHeader>
-          <Title icon={ShieldOff}>Façons de valider l’accès</Title>
+          <Title icon={ShieldOff}>{tr('Façons de valider l’accès', 'Ways to validate access')}</Title>
           <CardDescription>
-            {nbMethods} méthode{nbMethods > 1 ? 's' : ''} active{nbMethods > 1 ? 's' : ''} sur 5. Au moins une est requise quand l’écran est activé.
+            {tr(`${nbMethods} méthode${nbMethods > 1 ? 's' : ''} active${nbMethods > 1 ? 's' : ''} sur 5. Au moins une est requise quand l’écran est activé.`, `${nbMethods} method${nbMethods > 1 ? 's' : ''} on out of 5. At least one is required when the screen is on.`)}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Ses propres codes · {name} s’ouvre l’accès seul</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr(`Ses propres codes · ${name} s’ouvre l’accès seul`, `Their own codes · ${name} opens access by themselves`)}</p>
             <div className="grid gap-3 md:grid-cols-2">
-              <Method icon={Smartphone} on={draft.allowTotp} onChange={allowTotp => setCfg({ allowTotp })} title="Application d’authentification"
-                badge={view.hasTotp ? undefined : 'À configurer'}
-                hint={view.hasTotp ? 'Code à 6 chiffres, même secret que sa connexion à l’app.' : `Enfants → fiche de ${name} → Connexion → Authentificateur.`} />
-              <Method icon={Hash} on={draft.allowPin} onChange={allowPin => setCfg({ allowPin })} title="Code PIN personnel"
-                badge={view.hasPin ? 'PIN défini' : 'À configurer'} badgeOk={view.hasPin}
-                hint={view.hasPin ? 'Tu peux le changer ou le retirer ci-dessous.' : 'Aucun PIN : saisis-en un ci-dessous.'}>
+              <Method icon={Smartphone} on={draft.allowTotp} onChange={allowTotp => setCfg({ allowTotp })} title={tr('Application d’authentification', 'Authenticator app')}
+                badge={view.hasTotp ? undefined : tr('À configurer', 'To set up')}
+                hint={view.hasTotp ? tr('Code à 6 chiffres, même secret que sa connexion à l’app.', '6-digit code, same secret as their sign-in to the app.') : tr(`Enfants → fiche de ${name} → Connexion → Authentificateur.`, `Children → ${name}’s card → Connection → Authenticator.`)} />
+              <Method icon={Hash} on={draft.allowPin} onChange={allowPin => setCfg({ allowPin })} title={tr('Code PIN personnel', 'Personal PIN code')}
+                badge={view.hasPin ? tr('PIN défini', 'PIN set') : tr('À configurer', 'To set up')} badgeOk={view.hasPin}
+                hint={view.hasPin ? tr('Tu peux le changer ou le retirer ci-dessous.', 'You can change or remove it below.') : tr('Aucun PIN : saisis-en un ci-dessous.', 'No PIN: enter one below.')}>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Input type="password" inputMode="numeric" autoComplete="new-password" value={pin} maxLength={8} placeholder="4 à 8 chiffres" aria-label="Nouveau PIN" onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
+                  <Input type="password" inputMode="numeric" autoComplete="new-password" value={pin} maxLength={8} placeholder={tr('4 à 8 chiffres', '4 to 8 digits')} aria-label={tr('Nouveau PIN', 'New PIN')} onChange={e => setPin(e.target.value.replace(/\D/g, ''))}
                     className="w-32" />
-                  <Button variant="outline" size="sm" disabled={pin.length < 4} onClick={() => void savePin(pin)}>{view.hasPin ? 'Changer' : 'Définir'}</Button>
-                  {view.hasPin && <Button variant="ghost" size="sm" onClick={() => void savePin('')}>Retirer</Button>}
+                  <Button variant="outline" size="sm" disabled={pin.length < 4} onClick={() => void savePin(pin)}>{view.hasPin ? 'Changer' : tr('Définir', 'Set')}</Button>
+                  {view.hasPin && <Button variant="ghost" size="sm" onClick={() => void savePin('')}>{tr('Retirer', 'Remove')}</Button>}
                 </div>
               </Method>
-              <Method icon={Fingerprint} on={draft.allowPasskey} onChange={allowPasskey => setCfg({ allowPasskey })} title="Clé d’accès (passkey)"
-                hint="Seulement dans la fenêtre d’accès de l’app Monitor, pas sur l’écran de secours. L’enfant doit avoir créé un passkey." />
+              <Method icon={Fingerprint} on={draft.allowPasskey} onChange={allowPasskey => setCfg({ allowPasskey })} title={tr('Clé d’accès (passkey)', 'Passkey')}
+                hint={tr('Seulement dans la fenêtre d’accès de l’app Seuranta, pas sur l’écran de secours. L’enfant doit avoir créé un passkey.', 'Only in the Seuranta app’s access window, not on the backup screen. The child must have created a passkey.')} />
             </div>
             <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-              <span>Durée de l’accès ouvert avec ses codes</span>
-              <DurSelect aria="Durée d’un accès personnel" value={draft.selfMin} onChange={selfMin => setCfg({ selfMin })} />
+              <span>{tr('Durée de l’accès ouvert avec ses codes', 'Length of access opened with their codes')}</span>
+              <DurSelect aria={tr('Durée d’un accès personnel', 'Length of a personal access')} value={draft.selfMin} onChange={selfMin => setCfg({ selfMin })} />
             </div>
           </div>
 
           <div className="space-y-3 border-t pt-5">
-            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Avec un parent · tu valides</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{tr('Avec un parent · tu valides', 'With a parent · you validate')}</p>
             <div className="grid gap-3 md:grid-cols-2">
-              <Method icon={Hand} on={draft.allowRequest} onChange={allowRequest => setCfg({ allowRequest })} title="Demander à ses parents"
-                hint={`${name} appuie sur « Demander » ; tu acceptes depuis cette page ou la page Famille.`} />
-              <Method icon={Ticket} on={draft.allowCode} onChange={allowCode => setCfg({ allowCode })} title="Code à usage unique"
-                hint="Tu le crées dans « Codes du parent » et tu le lui communiques." />
+              <Method icon={Hand} on={draft.allowRequest} onChange={allowRequest => setCfg({ allowRequest })} title={tr('Demander à ses parents', 'Ask their parents')}
+                hint={tr(`${name} appuie sur « Demander » ; tu acceptes depuis cette page ou la page Famille.`, `${name} presses “Ask”; you accept from this page or the Family page.`)} />
+              <Method icon={Ticket} on={draft.allowCode} onChange={allowCode => setCfg({ allowCode })} title={tr('Code à usage unique', 'One-time code')}
+                hint={tr('Tu le crées dans « Codes du parent » et tu le lui communiques.', 'You create it in “Parent codes” and give it to them.')} />
             </div>
             <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-              <span>Durée proposée à l’acceptation</span>
-              <DurSelect aria="Durée par défaut" value={draft.defaultMin} onChange={defaultMin => setCfg({ defaultMin })} />
+              <span>{tr('Durée proposée à l’acceptation', 'Duration offered when accepting')}</span>
+              <DurSelect aria={tr('Durée par défaut', 'Default length')} value={draft.defaultMin} onChange={defaultMin => setCfg({ defaultMin })} />
             </div>
           </div>
-          {!hasMethod && draft.enabled && <p className="text-hot">Choisis au moins une façon de valider l’accès.</p>}
+          {!hasMethod && draft.enabled && <p className="text-hot">{tr('Choisis au moins une façon de valider l’accès.', 'Choose at least one way to validate access.')}</p>}
         </CardContent>
       </Card>
 
       {/* 4. Plages automatiques. */}
       <Card>
         <CardHeader>
-          <Title icon={LockKeyholeOpen}>Plages automatiques</Title>
-          <CardDescription>Pendant ces horaires, l’accès s’ouvre tout seul, sans rien demander.</CardDescription>
+          <Title icon={LockKeyholeOpen}>{tr('Plages automatiques', 'Automatic time ranges')}</Title>
+          <CardDescription>{tr('Pendant ces horaires, l’accès s’ouvre tout seul, sans rien demander.', 'During these hours, access opens by itself, without asking.')}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-2">
-          {draft.auto.length === 0 && <p className="text-muted-foreground">Aucune plage : l’accès doit toujours être validé.</p>}
+          {draft.auto.length === 0 && <p className="text-muted-foreground">{tr('Aucune plage : l’accès doit toujours être validé.', 'No range: access must always be validated.')}</p>}
           {draft.auto.map((w, i) => (
             <div key={i} className="flex flex-wrap items-center gap-3 border p-2">
-              <div role="group" aria-label="Jours" className="flex gap-1">
+              <div role="group" aria-label={tr('Jours', 'Days')} className="flex gap-1">
                 {DAYS.map(d => (
                   <button key={d.id} type="button" aria-pressed={w.days.includes(d.id)} aria-label={d.name} onClick={() => setWin(i, { days: w.days.includes(d.id) ? w.days.filter(x => x !== d.id) : [...w.days, d.id].sort() })}
                     className={cn('size-7 border text-xs font-medium transition-colors', w.days.includes(d.id) ? 'border-brand bg-brand text-white' : 'hover:bg-accent/40')}>{d.short}</button>
                 ))}
               </div>
-              <label className="flex items-center gap-2">de<Input type="time" value={w.start} onChange={e => setWin(i, { start: e.target.value })} className="w-28 tabular-nums" /></label>
+              <label className="flex items-center gap-2">{tr('de', 'from')}<Input type="time" value={w.start} onChange={e => setWin(i, { start: e.target.value })} className="w-28 tabular-nums" /></label>
               <label className="flex items-center gap-2">à<Input type="time" value={w.end} onChange={e => setWin(i, { end: e.target.value })} className="w-28 tabular-nums" /></label>
-              <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label="Supprimer la plage" onClick={() => setDraft(d => d && ({ ...d, auto: d.auto.filter((_, j) => j !== i) }))}><Trash2 /></Button>
-              {w.start >= w.end && <span className="basis-full text-hot">La fin doit être après le début.</span>}
-              {w.days.length === 0 && <span className="basis-full text-hot">Choisis au moins un jour.</span>}
+              <Button variant="ghost" size="icon-sm" className="ml-auto" aria-label={tr('Supprimer la plage', 'Delete the time range')} onClick={() => setDraft(d => d && ({ ...d, auto: d.auto.filter((_, j) => j !== i) }))}><Trash2 /></Button>
+              {w.start >= w.end && <span className="basis-full text-hot">{tr('La fin doit être après le début.', 'The end must be after the start.')}</span>}
+              {w.days.length === 0 && <span className="basis-full text-hot">{tr('Choisis au moins un jour.', 'Choose at least one day.')}</span>}
             </div>
           ))}
-          <Button variant="outline" onClick={() => setDraft(d => d && ({ ...d, auto: [...d.auto, { days: [1, 2, 3, 4, 5], start: '16:00', end: '20:00' }] }))}><Plus />Ajouter une plage</Button>
+          <Button variant="outline" onClick={() => setDraft(d => d && ({ ...d, auto: [...d.auto, { days: [1, 2, 3, 4, 5], start: '16:00', end: '20:00' }] }))}><Plus />{tr('Ajouter une plage', 'Add a time range')}</Button>
         </CardContent>
       </Card>
 
       {/* 5. Barre d'enregistrement collée en bas, visible seulement s'il y a des changements. */}
       {dirty && (
         <div className="sticky bottom-3 z-10 flex items-center justify-end gap-2 border bg-card p-3 shadow-lg">
-          <span className="mr-auto text-muted-foreground">Modifications non enregistrées</span>
-          <Button variant="ghost" disabled={saving} onClick={() => setDraft(pick(view))}><RotateCcw />Annuler</Button>
-          <Button disabled={!valid || saving} onClick={() => void save()}>{saving ? 'Enregistrement…' : 'Enregistrer'}</Button>
+          <span className="mr-auto text-muted-foreground">{tr('Modifications non enregistrées', 'Unsaved changes')}</span>
+          <Button variant="ghost" disabled={saving} onClick={() => setDraft(pick(view))}><RotateCcw />{tr('Annuler', 'Cancel')}</Button>
+          <Button disabled={!valid || saving} onClick={() => void save()}>{saving ? 'Enregistrement…' : tr('Enregistrer', 'Save')}</Button>
         </div>
       )}
     </div>

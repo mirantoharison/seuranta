@@ -3,6 +3,7 @@ import { ChevronDown, FileVideo } from 'lucide-react'
 import type { TitleUsage } from '@/lib/api'
 import { fmtDuration } from '@/lib/format'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 /**
  * Retire le nom de l'appli en fin de titre (« Film.mkv - Lecteur multimédia VLC » → « Film.mkv »,
@@ -38,13 +39,12 @@ export default function AppTitles({ exe, load, day, alwaysOpen }: { exe: string;
     <div>
       {!alwaysOpen && <button type="button" aria-expanded={open} onClick={() => setOpen(o => !o)}
         className="flex items-center gap-1 text-[11px] text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring">
-        <ChevronDown className={cn('size-3.5 transition-transform', !open && '-rotate-90')} aria-hidden />Contenu ouvert
-      </button>}
+        <ChevronDown className={cn('size-3.5 transition-transform', !open && '-rotate-90')} aria-hidden />{tr('Contenu ouvert', 'Open content')}{' '}</button>}
       {open && (
         <ul className="my-2 space-y-1.5 border-l-2 border-foreground/15 py-1.5 pl-3">
           {error ? <li className="text-destructive">{error}</li>
-            : !list ? <li className="text-muted-foreground">Chargement…</li>
-              : list.length === 0 ? <li className="text-muted-foreground">Aucun titre enregistré aujourd’hui.</li>
+            : !list ? <li className="text-muted-foreground">{tr('Chargement…', 'Loading…')}</li>
+              : list.length === 0 ? <li className="text-muted-foreground">{tr('Aucun titre enregistré aujourd’hui.', 'No title recorded today.')}</li>
                 : list.map(t => (
                   <li key={t.title} className="flex items-center gap-2">
                     <FileVideo className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />

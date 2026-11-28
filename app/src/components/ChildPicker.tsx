@@ -2,6 +2,7 @@ import { Users } from 'lucide-react'
 import ChildAvatar from '@/components/ChildAvatar'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { Child } from '@/lib/api'
+import { tr } from '@/lib/i18n'
 
 /** Pastille de profil + prénom : même présentation dans le bouton et dans la liste déroulante. */
 function ChildLabel({ child }: { child: Child }) {
@@ -26,7 +27,7 @@ export default function ChildPicker({ children, value, onChange, allLabel }: {
   const allLine = <><Users className="size-5 text-muted-foreground" aria-hidden /><span className="truncate">{allLabel}</span></>
   return (
     <Select value={value === undefined ? '' : String(value)} onValueChange={v => { if (v !== null && v !== '') onChange(+v) }}>
-      <SelectTrigger aria-label="Enfant" className="min-w-36 pl-1.5">
+      <SelectTrigger aria-label={tr('Enfant', 'Child')} className="min-w-36 pl-1.5">
         <SelectValue>{(v: string) => { const c = byId.get(v); return c ? <ChildLabel child={c} /> : v === '0' && allLabel ? allLine : null }}</SelectValue>
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false} align="end" className="min-w-44">

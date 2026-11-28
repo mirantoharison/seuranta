@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { tr } from '@/lib/i18n'
 
 type Hair = 'short' | 'long' | 'bun' | 'bald'
 interface P { x: number; y: number; skin: string; hair: string; style: Hair; top: string; tie?: string; beard?: boolean; glasses?: boolean; scale?: number; wave?: boolean; arms?: boolean; collar?: string }
@@ -39,7 +40,7 @@ export function Person({ x, y, skin, hair, style, top, tie, beard, glasses, scal
 }
 
 const Frame = ({ children }: { children: ReactNode }) => (
-  <svg viewBox="0 0 400 290" role="img" aria-label="Une famille souriante" className="h-auto w-full">
+  <svg viewBox="0 0 400 290" role="img" aria-label={tr('Une famille souriante', 'A smiling family')} className="h-auto w-full">
     <defs>
       <radialGradient id="fam-glow" cx="50%" cy="55%" r="55%"><stop offset="0%" stopColor="#e8322a" stopOpacity=".22" /><stop offset="100%" stopColor="#e8322a" stopOpacity="0" /></radialGradient>
     </defs>
