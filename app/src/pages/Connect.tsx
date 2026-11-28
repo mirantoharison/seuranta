@@ -8,19 +8,20 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { api, store, type Mode } from '@/lib/api'
 import { loginWithPasskey, passkeySupported } from '@/lib/passkey'
 import { cn } from '@/lib/utils'
+import { tr, lazy } from '@/lib/i18n'
 
 type Method = 'code' | 'totp' | 'passkey'
 
-const ROLES: { id: Mode; label: string; text: string; icon: LucideIcon }[] = [
-  { id: 'parent', label: 'Je suis parent', text: 'Voir le temps passé et régler les limites.', icon: UserRound },
-  { id: 'kid', label: 'Appareil enfant', text: 'Ce PC sera suivi. L’enfant verra qu’il est surveillé.', icon: Monitor },
-]
+const ROLES: { id: Mode; label: string; text: string; icon: LucideIcon }[] = lazy(() => ([
+  { id: 'parent', label: tr('Je suis parent', 'I am a parent'), text: tr('Voir le temps passé et régler les limites.', 'See the time spent and set limits.'), icon: UserRound },
+  { id: 'kid', label: tr('Appareil enfant', 'Child device'), text: tr('Ce PC sera suivi. L’enfant verra qu’il est surveillé.', 'This PC will be tracked. The child will see they are being monitored.'), icon: Monitor },
+]))
 
-const METHODS: { id: Method; label: string; text: string; icon: LucideIcon }[] = [
-  { id: 'code', label: 'Code', text: 'Le code de l’appareil', icon: Hash },
-  { id: 'totp', label: 'Authentificateur', text: 'Prénom + code à 6 chiffres', icon: ShieldCheck },
-  { id: 'passkey', label: 'Passkey', text: 'Windows Hello, clé de sécurité', icon: Fingerprint },
-]
+const METHODS: { id: Method; label: string; text: string; icon: LucideIcon }[] = lazy(() => ([
+  { id: 'code', label: tr('Code', 'Code'), text: tr('Le code de l’appareil', 'The device code'), icon: Hash },
+  { id: 'totp', label: tr('Authentificateur', 'Authenticator'), text: tr('Prénom + code à 6 chiffres', 'First name + 6-digit code'), icon: ShieldCheck },
+  { id: 'passkey', label: tr('Passkey', 'Passkey'), text: tr('Windows Hello, clé de sécurité', 'Windows Hello, security key'), icon: Fingerprint },
+]))
 
 /** Choix exclusif sous forme de cartes : icône, titre et une ligne d'explication. */
 function Choice<T extends string>({ items, value, onChange, label, cols }: {
@@ -66,10 +67,10 @@ function ServerStatus({ health, onEdit, onRetry }: { health: Health; onEdit: () 
   const link = 'font-medium text-foreground underline underline-offset-2 outline-none hover:text-brand focus-visible:ring-2 focus-visible:ring-ring'
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1" role="status">
-      {health.state === 'checking' && <><Loader2 className="size-3.5 animate-spin" aria-hidden />Connexion au serveur…</>}
-      {health.state === 'up' && <><Check className="size-4 text-ok" aria-hidden />Connecté à « {health.name} »</>}
-      {health.state === 'down' && <><TriangleAlert className="size-4 text-hot" aria-hidden /><span className="text-hot">Serveur injoignable</span><button type="button" className={link} onClick={onRetry}>Réessayer</button></>}
-      <button type="button" className={link} onClick={onEdit}>Modifier</button>
+      {health.state === 'checking' && <><Loader2 className="size-3.5 animate-spin" aria-hidden />{tr('Connexion au serveur…', 'Connecting to the server…')}</>}
+      {health.state === 'up' && <><Check className="size-4 text-ok" aria-hidden />{tr(`Connecté à « ${health.name} »`, `Connected to “${health.name}”`)}</>}
+      {health.state === 'down' && <><TriangleAlert className="size-4 text-hot" aria-hidden /><span className="text-hot">{tr('Serveur injoignable', 'Server unreachable')}</span><button type="button" className={link} onClick={onRetry}>{tr('Réessayer', 'Try again')}</button></>}
+      <button type="button" className={link} onClick={onEdit}>{tr('Modifier', 'Edit')}</button>
     </div>
   )
 }
@@ -162,7 +163,7 @@ export default function Connect({ onDone }: { onDone: () => void }) {
   }
 
   // Les trois modes sont toujours montrés ; celui que ce webview ne sait pas faire est grisé, avec la raison.
-  const methods = METHODS.map(m => (m.id === 'passkey' && !passkeySupported() ? { ...m, disabled: true, text: 'Non pris en charge sur cet appareil' } : m))
+  const methods = METHODS.map(m => (m.id === 'passkey' && !passkeySupported() ? { ...m, disabled: true, text: tr('Non pris en charge sur cet appareil', 'Not supported on this device') } : m))
   const ready2 = method === 'code' ? !!token.trim() : method === 'totp' ? !!name.trim() && /^\d{6}$/.test(otp.trim()) : true
   const usePasskey = method === 'passkey'
 
@@ -172,14 +173,14 @@ export default function Connect({ onDone }: { onDone: () => void }) {
   if (step === 1) {
     return (
       <>
-        <AuthLayout step={{ current: 1, total: 2 }} title="Bienvenue sur Monitor" description="Choisis le rôle de cet appareil."
+        <AuthLayout step={{ current: 1, total: 2 }} title={tr('Bienvenue sur Seuranta', 'Welcome to Seuranta')} description={tr('Choisis le rôle de cet appareil.', 'Choose this device’s role.')}
           footer={
             <div className="space-y-2">
               <ServerStatus health={health} onRetry={() => setAttempt(n => n + 1)} onEdit={() => { setDraft(store.server); setEditError(null); setEditing(true) }} />
-              <p>Monitor ne regarde ni les écrans, ni les sites, ni les frappes : seulement quelle application est au premier plan, et pour combien de temps.</p>
+              <p>{tr('Seuranta ne regarde ni les écrans, ni les sites, ni les frappes : seulement quelle application est au premier plan, et pour combien de temps.', 'Seuranta does not look at screens, sites or keystrokes: only which application is in the foreground, and for how long.')}</p>
             </div>
           }>
-          <div role="group" aria-label="Rôle de cet appareil" className="space-y-3">
+          <div role="group" aria-label={tr('Rôle de cet appareil', 'This device’s role')} className="space-y-3">
             {ROLES.map(r => <RoleCard key={r.id} role={r} disabled={health.state === 'down'} onChoose={() => choose(r.id)} />)}
           </div>
           {health.state === 'down' && <p role="alert" className="border border-destructive/50 bg-destructive/10 px-3 py-2 text-destructive">{health.message}</p>}
@@ -189,14 +190,14 @@ export default function Connect({ onDone }: { onDone: () => void }) {
           <DialogContent>
             <form className="grid gap-4" onSubmit={e => { e.preventDefault(); void saveServer() }}>
               <DialogHeader>
-                <DialogTitle>Adresse du serveur</DialogTitle>
-                <DialogDescription>L’adresse du PC où tourne monitor-server, sur le réseau local (port 8731 par défaut). Elle n’est gardée que si le serveur répond.</DialogDescription>
+                <DialogTitle>{tr('Adresse du serveur', 'Server address')}</DialogTitle>
+                <DialogDescription>{tr('L’adresse du PC où tourne seuranta-server, sur le réseau local (port 8731 par défaut). Elle n’est gardée que si le serveur répond.', 'The address of the PC running seuranta-server, on the local network (port 8731 by default). It is only kept if the server answers.')}</DialogDescription>
               </DialogHeader>
-              <IconField icon={Server} id="srv" label="Adresse" value={draft} onChange={e => setDraft(e.target.value)} disabled={checking} autoFocus
+              <IconField icon={Server} id="srv" label={tr('Adresse', 'Address')} value={draft} onChange={e => setDraft(e.target.value)} disabled={checking} autoFocus
                 placeholder="http://192.168.1.10:8731" />
               {editError && <p role="alert" className="border border-destructive/50 bg-destructive/10 px-3 py-2 text-destructive">{editError}</p>}
               <DialogFooter>
-                <Button type="button" variant="outline" disabled={checking} onClick={() => setEditing(false)}>Annuler</Button>
+                <Button type="button" variant="outline" disabled={checking} onClick={() => setEditing(false)}>{tr('Annuler', 'Cancel')}</Button>
                 <Button type="submit" disabled={!draft.trim() || checking}>{checking && <Loader2 className="animate-spin" />}Enregistrer</Button>
               </DialogFooter>
             </form>
@@ -207,37 +208,35 @@ export default function Connect({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <AuthLayout step={{ current: 2, total: 2 }} title="Connecte cet appareil" description="Choisis comment l’appareil de l’enfant se reconnaît auprès du serveur."
-      footer={<>Quelle que soit la méthode, l’appareil reçoit le même accès : tu pourras toujours en changer plus tard.</>}>
+    <AuthLayout step={{ current: 2, total: 2 }} title={tr('Connecte cet appareil', 'Connect this device')} description={tr('Choisis comment l’appareil de l’enfant se reconnaît auprès du serveur.', 'Choose how the child’s device identifies itself to the server.')}
+      footer={<>{tr('Quelle que soit la méthode, l’appareil reçoit le même accès : tu pourras toujours en changer plus tard.', 'Whichever method you pick, the device gets the same access: you can always change it later.')}</>}>
       <form className="space-y-5" onSubmit={e => { e.preventDefault(); if (ready2 && !busy) void connect() }}>
-        <Choice items={methods} value={method} onChange={m => { setMethod(m); setError(null) }} label="Méthode de connexion" cols="grid-cols-3" />
+        <Choice items={methods} value={method} onChange={m => { setMethod(m); setError(null) }} label={tr('Méthode de connexion', 'Sign-in method')} cols="grid-cols-3" />
 
         {method === 'code' && (
-          <IconField icon={KeyRound} id="tok" label="Code de l’appareil" value={token} onChange={e => setToken(e.target.value)} disabled={busy} autoFocus
-            placeholder="Colle le code ici" hint="Ton parent le trouve dans sa page Enfants, sous ton prénom." />
+          <IconField icon={KeyRound} id="tok" label={tr('Code de l’appareil', 'Device code')} value={token} onChange={e => setToken(e.target.value)} disabled={busy} autoFocus
+            placeholder={tr('Colle le code ici', 'Paste the code here')} hint={tr('Ton parent le trouve dans sa page Enfants, sous ton prénom.', 'Your parent finds it in their Children page, under your first name.')} />
         )}
         {method === 'totp' && (
           <div className="space-y-3">
-            <IconField icon={User} id="kid-name" label="Ton prénom" autoComplete="off" value={name} onChange={e => setName(e.target.value)} disabled={busy} autoFocus
-              placeholder="Comme dans l’espace parent" />
-            <IconField icon={ShieldCheck} id="otp" label="Code de l’application" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} disabled={busy}
+            <IconField icon={User} id="kid-name" label={tr('Ton prénom', 'Your first name')} autoComplete="off" value={name} onChange={e => setName(e.target.value)} disabled={busy} autoFocus
+              placeholder={tr('Comme dans l’espace parent', 'As in the parent area')} />
+            <IconField icon={ShieldCheck} id="otp" label={tr('Code de l’application', 'App code')} inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={otp} disabled={busy}
               onChange={e => setOtp(e.target.value.replace(/\D/g, ''))} placeholder="000000" className="text-center text-xl tracking-[0.4em]"
-              hint="Ouvre Google Authenticator (ou équivalent) : le code change toutes les 30 secondes. Ton parent doit d’abord configurer l’application pour toi." />
+              hint={tr('Ouvre Google Authenticator (ou équivalent) : le code change toutes les 30 secondes. Ton parent doit d’abord configurer l’application pour toi.', 'Open Google Authenticator (or similar): the code changes every 30 seconds. Your parent must set the app up for you first.')} />
           </div>
         )}
         {method === 'passkey' && (
-          <p className="border bg-muted/50 p-3 text-muted-foreground">
-            Utilise le passkey créé sur cet appareil (Windows Hello ou clé de sécurité) : rien à saisir. Il se crée depuis l’écran enfant, une fois connecté une première fois.
-          </p>
+          <p className="border bg-muted/50 p-3 text-muted-foreground">{tr('Utilise le passkey créé sur cet appareil (Windows Hello ou clé de sécurité) : rien à saisir. Il se crée depuis l’écran enfant, une fois connecté une première fois.', 'Use the passkey created on this device (Windows Hello or a security key): nothing to type. It is created from the child screen, once signed in for the first time.')}{' '}</p>
         )}
         {error && <p role="alert" className="border border-destructive/50 bg-destructive/10 px-3 py-2 text-destructive">{error}</p>}
 
         <div className="space-y-2">
           <Button type="submit" className="w-full" disabled={!ready2 || busy}>
             {busy ? <Loader2 className="animate-spin" /> : usePasskey ? <Fingerprint /> : <LogIn />}
-            {busy ? 'Connexion…' : usePasskey ? 'Se connecter avec un passkey' : 'Connecter cet appareil'}
+            {busy ? 'Connexion…' : usePasskey ? tr('Se connecter avec un passkey', 'Sign in with a passkey') : 'Connecter cet appareil'}
           </Button>
-          <Button type="button" variant="ghost" className="w-full" disabled={busy} onClick={() => { setStep(1); setError(null) }}><ArrowLeft />Retour</Button>
+          <Button type="button" variant="ghost" className="w-full" disabled={busy} onClick={() => { setStep(1); setError(null) }}><ArrowLeft />{tr('Retour', 'Back')}</Button>
         </div>
       </form>
     </AuthLayout>

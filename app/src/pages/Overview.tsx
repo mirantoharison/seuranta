@@ -16,6 +16,7 @@ import { inNightAt, nightInfo } from '@/lib/schedule'
 import { AppIcon, CatIcon, EVENT_ICON, PieChart, RefreshButton, Tile, Title, WeekLimitMarks, clockOf, eventText, label } from '@/components/stats'
 import { useLiveUsage } from '@/lib/useLiveUsage'
 import { cn } from '@/lib/utils'
+import { tr } from '@/lib/i18n'
 
 const err = (e: unknown) => toast.error((e as Error).message)
 export default function OverviewPage({ o, secs, receivedAt, pending, onChange }: { o: Overview; secs: boolean; receivedAt: number; pending: Request[]; onChange: () => void }) {
@@ -23,7 +24,7 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
   const { used, remaining, total } = useLiveUsage(o, receivedAt)
   const [period, setPeriod] = useState<'day' | 'week'>('day')
   const decide = async (id: number, approve: boolean) => {
-    try { await api.decide(id, approve); toast.success(approve ? 'Temps accordé' : 'Demande refusée'); onChange() } catch (e) { err(e) }
+    try { await api.decide(id, approve); toast.success(approve ? tr('Temps accordé', 'Time granted') : tr('Demande refusée', 'Request denied')); onChange() } catch (e) { err(e) }
   }
 
   const now = new Date(o.serverNow * 1000)
@@ -42,8 +43,8 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
   // Compte à rebours jusqu'au coucher (ou jusqu'au lever si on y est déjà).
   const nightNow = nightInfo(o.child, now) // horaires de semaine ou de week-end selon le jour
   const isNight = nightNow.active
-  const bedValue = isNight ? (nightNow.toEnd >= 0 ? `Lever dans ${fmtDuration(nightNow.toEnd * 60)}` : '—') : nightNow.toStart >= 0 ? fmtDuration(nightNow.toStart * 60) : '—'
-  const bedHint = nightNow.startHM ? `${nightNow.startHM} → ${nightNow.endHM}` : 'aucune nuit'
+  const bedValue = isNight ? (nightNow.toEnd >= 0 ? tr(`Lever dans ${fmtDuration(nightNow.toEnd * 60)}`, `Wake-up in ${fmtDuration(nightNow.toEnd * 60)}`) : '—') : nightNow.toStart >= 0 ? fmtDuration(nightNow.toStart * 60) : '—'
+  const bedHint = nightNow.startHM ? `${nightNow.startHM} → ${nightNow.endHM}` : tr('aucune nuit', 'no night')
 
   // ③ Aujourd'hui vs habitude : moyenne des jours précédents qui ont de l'activité.
   const prev = o.week.slice(0, -1).filter(d => d.seconds > 0)
@@ -84,11 +85,11 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
           <CardContent className="flex flex-wrap items-center gap-3">
             <Inbox className="size-5 shrink-0 text-brand" aria-hidden />
             <div className="mr-auto">
-              <div><strong>{r.childName}</strong> demande +{r.minutes} min de {label(r.category)}</div>
+              <div><strong>{r.childName}</strong> {tr(`demande +${r.minutes} min de ${label(r.category)}`, `asks for +${r.minutes} min of ${label(r.category)}`)}</div>
               {r.note && <div className="text-muted-foreground">« {r.note} »</div>}
             </div>
-            <Button size="sm" onClick={() => decide(r.id, true)}>Accorder</Button>
-            <Button size="sm" variant="outline" onClick={() => decide(r.id, false)}>Refuser</Button>
+            <Button size="sm" onClick={() => decide(r.id, true)}>{tr('Accorder', 'Grant')}</Button>
+            <Button size="sm" variant="outline" onClick={() => decide(r.id, false)}>{tr('Refuser', 'Deny')}</Button>
           </CardContent>
         </Card>
       ))}
@@ -96,7 +97,7 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
       {/* ① Bandeau d'état */}
       <Card>
         <CardHeader>
-          <CardDescription className="flex items-center gap-1.5"><Radio className="size-3.5" aria-hidden />En ce moment · {o.child.name}</CardDescription>
+          <CardDescription className="flex items-center gap-1.5"><Radio className="size-3.5" aria-hidden />{tr(`En ce moment · ${o.child.name}`, `Right now · ${o.child.name}`)}</CardDescription>
           <div className="flex flex-wrap items-center gap-2">
             <LiveStatus live={o.live} serverNow={o.serverNow} />
             {live.state === 'counting' && live.exe && (
@@ -106,17 +107,17 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
         </CardHeader>
       </Card>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile icon={Timer} title="Aujourd'hui" value={fmtDuration(total, secs)} hint={avg > 0 ? `moyenne : ${fmtDuration(avg)}` : undefined} />
-        <Tile icon={Hourglass} title={tightest ? `Reste · ${label(tightest.category)}` : 'Reste'} value={tightest ? fmtClock(tightestLeft) : 'Illimité'} tone={tightest && tightestLeft === 0 ? 'hot' : undefined}
-          hint={tightest ? 'catégorie la plus serrée' : 'aucune limite définie'} />
-        <Tile icon={isNight ? Sunrise : BedDouble} title={isNight ? 'Nuit en cours' : 'Coucher dans'} value={bedValue} hint={bedHint} />
-        <Tile icon={LayoutGrid} title="Applications" value={String(o.apps.length)} hint={o.apps[0] ? `1re : ${o.apps[0].exe}` : undefined} />
+        <Tile icon={Timer} title={tr('Aujourd\'hui', 'Today')} value={fmtDuration(total, secs)} hint={avg > 0 ? `moyenne : ${fmtDuration(avg)}` : undefined} />
+        <Tile icon={Hourglass} title={tightest ? `Reste · ${label(tightest.category)}` : 'Reste'} value={tightest ? fmtClock(tightestLeft) : tr('Illimité', 'Unlimited')} tone={tightest && tightestLeft === 0 ? 'hot' : undefined}
+          hint={tightest ? tr('catégorie la plus serrée', 'tightest category') : tr('aucune limite définie', 'no limit set')} />
+        <Tile icon={isNight ? Sunrise : BedDouble} title={isNight ? 'Nuit en cours' : tr('Coucher dans', 'Bedtime in')} value={bedValue} hint={bedHint} />
+        <Tile icon={LayoutGrid} title={tr('Applications', 'Applications')} value={String(o.apps.length)} hint={o.apps[0] ? `1re : ${o.apps[0].exe}` : undefined} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* ② Quotas par catégorie */}
         <Card>
-          <CardHeader><Title icon={Gauge}>Quotas du jour</Title></CardHeader>
+          <CardHeader><Title icon={Gauge}>{tr('Quotas du jour', 'Today’s quotas')}</Title></CardHeader>
           <CardContent className="space-y-4">
             {rows.map(c => {
               const cap = (c.limitMin + c.extraMin) * 60
@@ -130,7 +131,7 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
                   <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                     <span className="flex items-center gap-2 font-medium">
                       <CatIcon cat={c.category} />{label(c.category)}
-                      {c.extraMin > 0 && <Badge variant="secondary">+{c.extraMin} min accordées</Badge>}
+                      {c.extraMin > 0 && <Badge variant="secondary">{tr(`+${c.extraMin} min accordées`, `+${c.extraMin} min granted`)}</Badge>}
                     </span>
                     <span className="tabular-nums text-muted-foreground">
                       {c.limitMin > 0
@@ -139,36 +140,36 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
                     </span>
                   </div>
                   {c.limitMin > 0 && <UsageBar pct={pct} label={`${label(c.category)} : ${Math.floor(pct)} % du quota`} />}
-                  {eta && <div className="text-muted-foreground">À ce rythme, limite atteinte vers {clockOf(eta)}</div>}
+                  {eta && <div className="text-muted-foreground">{tr(`À ce rythme, limite atteinte vers ${clockOf(eta)}`, `At this pace, limit reached around ${clockOf(eta)}`)}</div>}
                 </div>
               )
             })}
-            {total === 0 && <p className="text-muted-foreground">Aucune activité enregistrée aujourd&apos;hui.</p>}
+            {total === 0 && <p className="text-muted-foreground">{tr('Aucune activité enregistrée aujourd\'hui.', 'No activity recorded today.')}</p>}
           </CardContent>
         </Card>
 
         {/* ③ Aujourd'hui vs habitude */}
         <Card>
-          <CardHeader><Title icon={delta > 0 ? TrendingUp : TrendingDown}>Par rapport à d&apos;habitude</Title><CardDescription>Moyenne des jours précédents de la semaine</CardDescription></CardHeader>
+          <CardHeader><Title icon={delta > 0 ? TrendingUp : TrendingDown}>{tr('Par rapport à d\'habitude', 'Compared with usual')}</Title><CardDescription>{tr('Moyenne des jours précédents de la semaine', 'Average of previous weekdays')}</CardDescription></CardHeader>
           <CardContent className="space-y-3">
             {avg > 0 ? (
               <>
                 <div className="flex items-baseline gap-3">
                   <span className={cn('text-3xl font-semibold tabular-nums', delta > 0 ? 'text-warn' : 'text-ok')}>{delta >= 0 ? '+' : '−'}{fmtDuration(Math.abs(delta))}</span>
-                  <span className="text-muted-foreground">{delta >= 0 ? 'de plus' : 'de moins'} que la moyenne ({fmtDuration(avg)})</span>
+                  <span className="text-muted-foreground">{delta >= 0 ? tr('de plus', 'more') : 'de moins'} que la moyenne ({fmtDuration(avg)})</span>
                 </div>
-                <UsageBar pct={(total / Math.max(total, avg)) * 100} label="Aujourd'hui" className="h-3" />
-                <UsageBar pct={(avg / Math.max(total, avg)) * 100} label="Moyenne" className="h-3 opacity-50" />
+                <UsageBar pct={(total / Math.max(total, avg)) * 100} label={tr('Aujourd\'hui', 'Today')} className="h-3" />
+                <UsageBar pct={(avg / Math.max(total, avg)) * 100} label={tr('Moyenne', 'Average')} className="h-3 opacity-50" />
               </>
-            ) : <p className="text-muted-foreground">Pas encore assez d&apos;historique pour comparer.</p>}
-            {peak.seconds > 0 && <div className="text-muted-foreground">Jour le plus chargé : <strong className="text-foreground">{weekdayShort(peak.day)}</strong> ({fmtDuration(peak.seconds)})</div>}
+            ) : <p className="text-muted-foreground">{tr('Pas encore assez d\'historique pour comparer.', 'Not enough history yet to compare.')}</p>}
+            {peak.seconds > 0 && <div className="text-muted-foreground">{tr('Jour le plus chargé :', 'Busiest day:')}{' '}<strong className="text-foreground">{weekdayShort(peak.day)}</strong> ({fmtDuration(peak.seconds)})</div>}
           </CardContent>
         </Card>
       </div>
 
       {/* ④ Frise de la journée */}
       <Card>
-        <CardHeader><Title icon={ChartColumn}>Journée heure par heure</Title><CardDescription>Temps décompté par heure ; la nuit est grisée.</CardDescription></CardHeader>
+        <CardHeader><Title icon={ChartColumn}>{tr('Journée heure par heure', 'Day hour by hour')}</Title><CardDescription>{tr('Temps décompté par heure ; la nuit est grisée.', 'Time counted per hour; night is greyed.')}</CardDescription></CardHeader>
         <CardContent>
           {o.hours ? (
             <>
@@ -184,14 +185,14 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
               </div>
               <div className="mt-1 flex justify-between text-muted-foreground tabular-nums"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>
             </>
-          ) : <p className="text-muted-foreground">Disponible après mise à jour du serveur (redémarre monitor-server.exe).</p>}
+          ) : <p className="text-muted-foreground">{tr('Disponible après mise à jour du serveur (redémarre seuranta-server.exe).', 'Available after updating the server (restart seuranta-server.exe).')}</p>}
         </CardContent>
       </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         {/* ⑤ Top applications */}
         <Card>
-          <CardHeader><Title icon={AppWindow}>Applications</Title></CardHeader>
+          <CardHeader><Title icon={AppWindow}>{tr('Applications', 'Applications')}</Title></CardHeader>
           <CardContent className="space-y-3">
             {o.apps.length === 0 && <p className="text-muted-foreground">—</p>}
             {o.apps.slice(0, 10).map(a => (
@@ -210,15 +211,15 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
         {/* ⑥ Répartition par catégorie */}
         <Card>
           <CardHeader>
-            <Title icon={ChartPie}>Répartition par catégorie</Title>
-            <div role="radiogroup" aria-label="Période" className="flex gap-1">
+            <Title icon={ChartPie}>{tr('Répartition par catégorie', 'Split by category')}</Title>
+            <div role="radiogroup" aria-label={tr('Période', 'Period')} className="flex gap-1">
               {(['day', 'week'] as const).map(p => (
-                <Button key={p} role="radio" aria-checked={period === p} size="xs" variant={period === p ? 'default' : 'outline'} onClick={() => setPeriod(p)}>{p === 'day' ? "Aujourd'hui" : '7 jours'}</Button>
+                <Button key={p} role="radio" aria-checked={period === p} size="xs" variant={period === p ? 'default' : 'outline'} onClick={() => setPeriod(p)}>{p === 'day' ? tr('Aujourd\'hui', 'Today') : tr('7 jours', '7 days')}</Button>
               ))}
             </div>
           </CardHeader>
           <CardContent>
-            {partsTotal > 0 ? <PieChart parts={parts} total={partsTotal} caption={period === 'day' ? "aujourd'hui" : '7 jours'} /> : <p className="text-muted-foreground">{period === 'week' && !o.weekCats ? 'Disponible après mise à jour du serveur.' : 'Rien à afficher.'}</p>}
+            {partsTotal > 0 ? <PieChart parts={parts} total={partsTotal} caption={period === 'day' ? tr('aujourd\'hui', 'today') : tr('7 jours', '7 days')} /> : <p className="text-muted-foreground">{period === 'week' && !o.weekCats ? tr('Disponible après mise à jour du serveur.', 'Available after updating the server.') : tr('Rien à afficher.', 'Nothing to show.')}</p>}
           </CardContent>
         </Card>
       </div>
@@ -226,7 +227,7 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
       <div className="grid gap-4 lg:grid-cols-2">
         {/* ⑦ 7 jours empilés */}
         <Card>
-          <CardHeader><Title icon={CalendarDays}>7 derniers jours</Title>{limitTotalSec > 0 && <CardDescription>Trait pointillé : somme des limites de chaque jour{weekendDiffers && ' (différentes le week-end)'}</CardDescription>}</CardHeader>
+          <CardHeader><Title icon={CalendarDays}>{tr('7 derniers jours', 'Last 7 days')}</Title>{limitTotalSec > 0 && <CardDescription>{tr('Trait pointillé : somme des limites de chaque jour', 'Dotted line: sum of each day’s limits')}{weekendDiffers && tr(' (différentes le week-end)', ' (different on weekends)')}</CardDescription>}</CardHeader>
           <CardContent>
             <div className="relative flex h-36 items-end gap-2">
               <WeekLimitMarks limitSec={dayLimitSec} max={stackMax} />
@@ -249,10 +250,10 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
 
         {/* ⑧ Activité récente */}
         <Card>
-          <CardHeader><Title icon={History}>Activité récente</Title><CardAction><RefreshButton onClick={onChange} /></CardAction></CardHeader>
+          <CardHeader><Title icon={History}>{tr('Activité récente', 'Recent activity')}</Title><CardAction><RefreshButton onClick={onChange} /></CardAction></CardHeader>
           <CardContent>
             {events.length === 0 ? (
-              <p className="text-muted-foreground">{o.events ? 'Aucun événement pour le moment.' : 'Disponible après mise à jour du serveur.'}</p>
+              <p className="text-muted-foreground">{o.events ? tr('Aucun événement pour le moment.', 'No event yet.') : tr('Disponible après mise à jour du serveur.', 'Available after updating the server.')}</p>
             ) : (
               <ul className="max-h-72 divide-y divide-foreground/15 overflow-y-auto border-y border-foreground/15 pr-1">
                 {events.map((e, i) => {

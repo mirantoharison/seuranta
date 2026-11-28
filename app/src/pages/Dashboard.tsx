@@ -14,7 +14,7 @@ import GateCard from '@/components/GateCard'
 import FocusCard from '@/components/FocusCard'
 import { GoalsCard, HeatmapCard, TempAccessCard, WindowsCard } from '@/components/ExtraCards'
 import SettingsPage from '@/components/SettingsPage'
-import { tr, useLang } from '@/lib/i18n'
+import { tr, useLang, locale } from '@/lib/i18n'
 import SharedBudgetCard from '@/components/SharedBudgetCard'
 import CalendarCard from '@/components/CalendarCard'
 import AppLimitsCard from '@/components/AppLimitsCard'
@@ -32,7 +32,7 @@ import RefreshSelect from '@/components/RefreshSelect'
 
 const err = (e: unknown) => toast.error((e as Error).message)
 
-const PAGE_KEY = 'monitor.page'
+const PAGE_KEY = 'seuranta.page'
 type PageId = 'family' | 'overview' | 'history' | 'report' | 'requests' | 'limits' | 'gate' | 'focus' | 'rules' | 'audit' | 'children' | 'settings'
 const PAGE_IDS: PageId[] = ['family', 'overview', 'history', 'report', 'requests', 'limits', 'gate', 'focus', 'rules', 'audit', 'children', 'settings']
 /** Titres dans la langue courante (fonction : la langue peut changer pendant la session). */
@@ -50,10 +50,10 @@ function readPage(): PageId {
 /** Libellé de l'état de l'agent pour la barre d'état (le détail reste dans LiveStatus). */
 function agentCell(o: Overview | null) {
   const st = o?.live?.state
-  if (!st || st === 'unknown') return { dot: 'bg-muted-foreground', text: 'Agent : aucune mesure' }
+  if (!st || st === 'unknown') return { dot: 'bg-muted-foreground', text: tr('Agent : aucune mesure', 'Agent: no sample') }
   if (st === 'offline') return { dot: 'bg-hot', text: 'Agent hors-ligne' }
   if (st === 'counting') return { dot: 'bg-ok', text: 'Agent connecté · décompte en cours' }
-  return { dot: 'bg-warn', text: 'Agent connecté · en pause' }
+  return { dot: 'bg-warn', text: tr('Agent connecté · en pause', 'Agent connected · paused') }
 }
 
 export default function Dashboard({ onLogout }: { onLogout: () => void }) {
@@ -85,14 +85,14 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
     try {
       if (selected) {
         const r = await api.syncNow(selected.id)
-        if (!r.fresh) toast.warning("L'agent n'a pas répondu : dernières données enregistrées affichées")
+        if (!r.fresh) toast.warning(tr('L\'agent n\'a pas répondu : dernières données enregistrées affichées', 'The agent did not answer: last saved data shown'))
       }
     } catch (e) { err(e) }
     setSyncing(false)
     overview.reload(); pending.reload(); children.reload()
   }
 
-  if (children.error?.includes('non authentifié')) { onLogout(); return null }
+  if (children.error?.includes('non authentifié') /* message du serveur : protocole, jamais traduit */) { onLogout(); return null }
 
   const agent = agentCell(overview.data)
   const items: NavItem[] = [
@@ -122,17 +122,17 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
           {list.length > 0 && (
             <ChildPicker children={list} value={selected?.id} onChange={setPicked} />
           )}
-          <Button variant="outline" disabled={syncing} title="Demande à l'agent d'envoyer ses mesures maintenant" onClick={syncNow}>
-            <RefreshCw className={syncing ? 'animate-spin' : ''} />{syncing ? 'Synchro…' : 'Synchroniser'}
+          <Button variant="outline" disabled={syncing} title={tr('Demande à l\'agent d\'envoyer ses mesures maintenant', 'Ask the agent to send its measurements now')} onClick={syncNow}>
+            <RefreshCw className={syncing ? 'animate-spin' : ''} />{syncing ? tr('Synchro…', 'Syncing…') : tr('Synchroniser', 'Sync')}
           </Button>
           <ThemeToggle />
-          <Button variant="ghost" size="icon" aria-label="Déconnexion" title="Déconnexion" onClick={() => setConfirmLogout(true)}><LogOut className="size-4" /></Button>
+          <Button variant="ghost" size="icon" aria-label={tr('Déconnexion', 'Sign out')} title={tr('Déconnexion', 'Sign out')} onClick={() => setConfirmLogout(true)}><LogOut className="size-4" /></Button>
         </>
       }
       status={
         <>
           <StatusCell><span className={`size-2 ${agent.dot}`} aria-hidden />{agent.text}</StatusCell>
-          {overview.updatedAt && <StatusCell>{overview.stale ? 'Données en cache · ' : ''}Mis à jour à {overview.updatedAt.toLocaleTimeString('fr-FR')}</StatusCell>}
+          {overview.updatedAt && <StatusCell>{overview.stale ? tr('Données en cache · ', 'Cached data ·') : ''}Mis à jour à {overview.updatedAt.toLocaleTimeString(locale())}</StatusCell>}
           <StatusCell className="ml-auto">
             <RefreshSelect value={refreshMs} onChange={setRefreshMs} />
           </StatusCell>
@@ -144,14 +144,14 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
       {page === 'family' && <FamilyPage refreshMs={slowMs(refreshMs)} onOpen={(id, p) => { setPicked(id); selectPage(p) }} />}
       {page === 'overview' && (overview.data
         ? <OverviewPage o={overview.data} receivedAt={overview.receivedAt} secs={showSeconds(refreshMs)} pending={pending.data ?? []} onChange={() => { pending.reload(); overview.reload() }} />
-        : <p className="text-xs text-muted-foreground">Ajoute un enfant dans la page « Enfants ».</p>)}
+        : <p className="text-xs text-muted-foreground">{tr('Ajoute un enfant dans la page « Enfants ».', 'Add a child in the “Children” page.')}</p>)}
       {page === 'history' && (selected
         ? <AppHistory key={selected.id} refreshMs={slowMs(refreshMs)} scope={`child-${selected.id}`} loadDays={loadHistory} loadApps={loadApps} loadTitles={loadTitles} />
-        : <p className="text-xs text-muted-foreground">Ajoute un enfant dans la page « Enfants ».</p>)}
+        : <p className="text-xs text-muted-foreground">{tr('Ajoute un enfant dans la page « Enfants ».', 'Add a child in the “Children” page.')}</p>)}
       {page === 'report' && selected && <HeatmapCard key={`heat-${selected.id}`} name={selected.name} load={() => api.heatmap(selected.id)} />}
       {page === 'report' && (selected
         ? <WeeklyReport key={selected.id} scope={`child-${selected.id}`} refreshMs={slowMs(refreshMs)} load={offset => api.report(selected.id, offset)} />
-        : <p className="text-xs text-muted-foreground">Ajoute un enfant dans la page « Enfants ».</p>)}
+        : <p className="text-xs text-muted-foreground">{tr('Ajoute un enfant dans la page « Enfants ».', 'Add a child in the “Children” page.')}</p>)}
       {page === 'limits' && overview.data && selected && (
         <>
           <CalendarCard children={list} defaultChild={selected.id} />
@@ -187,12 +187,12 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
       <Dialog open={confirmLogout} onOpenChange={setConfirmLogout}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Se déconnecter ?</DialogTitle>
-            <DialogDescription>Tu devras ressaisir ton code PIN pour revoir le temps passé et régler les limites. Le suivi des enfants continue.</DialogDescription>
+            <DialogTitle>{tr('Se déconnecter ?', 'Sign out?')}</DialogTitle>
+            <DialogDescription>{tr('Tu devras ressaisir ton code PIN pour revoir le temps passé et régler les limites. Le suivi des enfants continue.', 'You will have to re-enter your PIN to see the time spent and set limits. Tracking of the children continues.')}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setConfirmLogout(false)}>Annuler</Button>
-            <Button onClick={onLogout}><LogOut />Se déconnecter</Button>
+            <Button variant="outline" onClick={() => setConfirmLogout(false)}>{tr('Annuler', 'Cancel')}</Button>
+            <Button onClick={onLogout}><LogOut />{tr('Se déconnecter', 'Sign out')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
