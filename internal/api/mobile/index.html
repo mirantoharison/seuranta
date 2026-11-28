@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#202020">
+<link rel="manifest" href="/m/manifest.webmanifest">
+<link rel="icon" href="/m/icon.png">
+<link rel="apple-touch-icon" href="/m/icon.png">
+<title>Monitor — parents</title>
+<style>
+/* Mêmes jetons que l'app (app/src/index.css) : angles droits, accent rouge de l'icône, thème clair / sombre selon le téléphone. */
+:root{color-scheme:light dark;--radius:0px;--background:#f3f3f3;--foreground:#1a1a1a;--card:#fff;--primary:oklch(.585 .222 27.5);--primary-foreground:#fff;
+  --muted:#ececec;--muted-foreground:#616161;--accent:#e5e5e5;--border:#e0e0e0;--input:#c8c8c8;--ok:oklch(.627 .17 149);--warn:oklch(.72 .18 55);--hot:oklch(.5 .21 25);
+  --cat-games:oklch(.6 .22 27);--cat-social:oklch(.75 .13 8);--cat-video:oklch(.42 .14 25);--cat-web:oklch(.62 .01 20);--cat-school:oklch(.25 .01 20);--cat-other:oklch(.9 .03 15)}
+@media (prefers-color-scheme:dark){:root{--background:#202020;--foreground:#fff;--card:#2b2b2b;--primary:oklch(.65 .21 27);--muted:#2d2d2d;--muted-foreground:#a0a0a0;--accent:#3a3a3a;--border:#3d3d3d;--input:#5a5a5a;
+  --ok:oklch(.75 .17 150);--warn:oklch(.76 .17 55);--hot:oklch(.72 .2 22);--cat-games:oklch(.66 .21 27);--cat-social:oklch(.78 .12 8);--cat-video:oklch(.5 .14 25);--cat-web:oklch(.68 .01 20);--cat-school:oklch(.96 .005 20);--cat-other:oklch(.4 .02 20)}}
+*{box-sizing:border-box;border-radius:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--background);color:var(--foreground);font:13px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--background);border-bottom:1px solid var(--border);margin:0 -12px 12px;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;display:flex;align-items:center;gap:8px}
+header img{width:24px;height:24px;display:block}header h1{font-size:15px;font-weight:600;margin:0;flex:1}
+svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:32px;padding:0 10px;font:inherit;font-weight:500;white-space:nowrap;color:var(--foreground);background:var(--background);border:1px solid var(--input);cursor:pointer;touch-action:manipulation}
+.btn:active{background:var(--accent)}.btn:disabled{opacity:.5}
+.btn.icon{width:32px;padding:0}.btn.ghost{background:transparent;border-color:transparent}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-foreground)}
+.btn.on{border-color:var(--primary);color:var(--primary)}
+.card{background:var(--card);border:1px solid var(--border);padding:12px;margin:0 0 12px}
+.title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;margin:0 0 8px}.title svg{color:var(--muted-foreground)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.g{flex:1;min-width:0}
+.mut{color:var(--muted-foreground)}.sq{width:8px;height:8px;background:var(--muted-foreground);flex:none}
+.sq.counting{background:var(--ok)}.sq.paused{background:var(--warn)}.sq.offline{background:var(--hot)}
+.bar{height:6px;background:var(--muted);margin:4px 0 10px}.bar i{display:block;height:100%}
+.chips{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.count{background:var(--primary);color:var(--primary-foreground);min-width:18px;height:18px;padding:0 5px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+label{display:block;font-size:12px;font-weight:500;margin:0 0 6px}
+input,select{font:inherit;width:100%;height:32px;padding:0 10px;color:var(--foreground);background:var(--card);border:1px solid var(--input);outline:none}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:14px}
+input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in oklab,var(--primary) 40%,transparent)}
+.tools{display:flex;gap:8px;margin:0 0 12px}.tools .g{flex:1;min-width:0}.tools .fix{flex:none;width:112px}
+.login{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding-top:8vh}.login img{width:64px;height:64px}.login h2{font-size:18px;margin:4px 0 0}
+.login form{width:100%;max-width:320px;text-align:left;margin-top:8px}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:696px;margin:0 auto;background:var(--foreground);color:var(--background);padding:10px 12px;display:none}
+.empty{display:flex;align-items:center;gap:8px;color:var(--muted-foreground)}
+.ai{width:20px;height:20px;flex:none;object-fit:contain;background:var(--muted);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--muted-foreground)}
+.hours{display:flex;align-items:flex-end;gap:2px;height:80px}.hours div{flex:1;height:100%;display:flex;align-items:flex-end}.hours i{display:block;width:100%;background:var(--primary);opacity:.65}.hours i.now{opacity:1}
+.axis{display:flex;justify-content:space-between;color:var(--muted-foreground);font-size:11px;margin-top:4px}
+.week{display:flex;align-items:flex-end;gap:6px;height:110px}.week .d{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch}.week .s{display:flex;flex-direction:column-reverse}
+.weekl{display:flex;gap:6px;margin-top:4px}.weekl span{flex:1;text-align:center;color:var(--muted-foreground);font-size:11px}
+.donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.donut svg{width:112px;height:112px;flex:none;transform:rotate(-90deg)}.donut .c{position:relative}
+.donut .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:600}
+.leg{flex:1;min-width:140px;display:grid;gap:4px}.leg div{display:flex;align-items:center;gap:6px}.leg i{width:8px;height:8px;flex:none}
+.ev{display:flex;gap:8px;padding:6px 0;border-top:1px solid var(--border)}.ev:first-child{border-top:0}.ev time{width:40px;flex:none;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.tit{margin-top:8px;border-top:1px solid var(--border);padding-top:8px}.tit summary{cursor:pointer;color:var(--muted-foreground);display:flex;align-items:center;gap:6px;list-style:none}.tit summary::-webkit-details-marker{display:none}
+/* IMPORTANT : pas de zone à défilement interne (max-height + overflow) : sur téléphone elle capte le geste, et l'écran redessiné à chaque actualisation la remet en haut. La liste se déroule en entier et c'est la page qui défile. */
+.tit .tl{margin-top:6px;border:1px solid var(--border);padding:0 8px}.tit .tr{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-top:1px solid var(--border)}.tit .tr:first-child{border-top:0}
+.tit .tr svg{margin-top:1px;color:var(--muted-foreground)}.tit .tr span.g{word-break:break-word}.tit .tr em{font-style:normal;color:var(--muted-foreground);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ev svg{margin-top:1px;color:var(--muted-foreground)}.ev.hot svg{color:var(--hot)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="/m/icon.png" alt=""><h1>Monitor</h1>
+  <button class="btn icon ghost" id="refresh" aria-label="Refresh" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+  <button class="btn icon ghost" id="lang" aria-label="Language"><svg class="i" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></button>
+  <button class="btn icon ghost" id="out" aria-label="Sign out" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></button>
+</header>
+<div class="tools" id="tools" hidden>
+  <div class="g"><select id="child" aria-label="Enfant"></select></div>
+  <div class="fix"><select id="freq" aria-label="Actualisation"></select></div>
+</div>
+<main id="app"></main>
+</div>
+<div id="toast" role="status"></div>
+<script>
+'use strict'
+// Page autonome : aucune dépendance. Le jeton de session reste dans sessionStorage (jamais dans l'URL).
+const T = {
+  fr: { pin: 'Code PIN parent', pinHelp: 'Entre ton code pour suivre et régler les limites.', login: 'Se connecter', bad: 'PIN incorrect', requests: 'Demandes en attente', none: 'Aucune demande en attente.',
+    ok: 'Accepter', no: 'Refuser', mins: 'min', counting: 'En cours', paused: 'En pause', offline: 'Hors-ligne', unknown: 'Aucune mesure',
+    guest: 'Invité 1 h', guestOff: 'Fin invité', net: 'Couper internet 30 min', netOff: 'Rétablir internet', focus: 'Concentration 1 h', focusOff: 'Fin concentration',
+    sync: 'Synchroniser', done: 'Fait', err: 'Erreur', wants: 'demande', total: 'Aujourd’hui', now: 'En ce moment', quotas: 'Quotas du jour', hoursT: 'Journée heure par heure',
+    appsT: 'Applications', splitT: 'Répartition par catégorie', weekT: '7 derniers jours', recent: 'Activité récente', openContent: 'Contenu ouvert', nothing: 'Rien pour le moment.', manual: 'Manuel', child: 'Enfant',
+    cat: { games: 'Jeux', social: 'Réseaux sociaux', video: 'Vidéo', web: 'Web', school: 'Scolaire', other: 'Autre' }, days: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+    ev: { app: 'au premier plan', folder: 'Dossier ouvert :', warn: 'Avertissement : bientôt la limite de', block: 'bloqué : limite atteinte', lock: 'Verrouillage de la session', request: 'Demande de temps en plus :', granted: 'Temps accordé :', denied: 'Demande refusée :', focus: 'Mode concentration : application fermée', agent_off: 'L’agent ne répond plus', agent_on: 'L’agent est de retour', clock: 'Horloge du PC décalée', break: 'Rappel de pause envoyé', threshold: 'Seuil d’usage atteint', anomaly: 'Usage inhabituel', gate: 'Accès au PC', newapp: 'Nouvelle application :', newdevice: 'Nouvel ordinateur :', vm: 'Machine virtuelle :', guest: 'Mode invité', netpause: 'Pause d’internet' } },
+  en: { pin: 'Parent PIN', pinHelp: 'Enter your code to follow usage and set limits.', login: 'Sign in', bad: 'Wrong PIN', requests: 'Pending requests', none: 'No pending requests.',
+    ok: 'Approve', no: 'Deny', mins: 'min', counting: 'Active', paused: 'Idle', offline: 'Offline', unknown: 'No sample',
+    guest: 'Guest 1 h', guestOff: 'End guest', net: 'Cut internet 30 min', netOff: 'Restore internet', focus: 'Focus 1 h', focusOff: 'End focus',
+    sync: 'Sync now', done: 'Done', err: 'Error', wants: 'asks for', total: 'Today', now: 'Right now', quotas: 'Today’s quotas', hoursT: 'Day hour by hour',
+    appsT: 'Applications', splitT: 'Split by category', weekT: 'Last 7 days', recent: 'Recent activity', openContent: 'Open content', nothing: 'Nothing yet.', manual: 'Manual', child: 'Child',
+    cat: { games: 'Games', social: 'Social', video: 'Video', web: 'Web', school: 'School', other: 'Other' }, days: ['S', 'M', 'T', 'W', 'T', 'F', 'S'],
+    ev: { app: 'in the foreground', folder: 'Folder opened:', warn: 'Warning: limit soon for', block: 'blocked: limit reached', lock: 'Session locked', request: 'Request for more time:', granted: 'Time granted:', denied: 'Request denied:', focus: 'Focus mode: app closed', agent_off: 'The agent stopped responding', agent_on: 'The agent is back', clock: 'PC clock is off', break: 'Break reminder sent', threshold: 'Usage threshold reached', anomaly: 'Unusual usage', gate: 'PC access', newapp: 'New application:', newdevice: 'New computer:', vm: 'Virtual machine:', guest: 'Guest mode', netpause: 'Internet pause' } },
+}
+let lang = localStorage.getItem('m.lang') || ((navigator.language || 'fr').slice(0, 2) === 'en' ? 'en' : 'fr')
+const t = k => T[lang][k] || k
+const cat = c => T[lang].cat[c] || c
+const $ = s => document.querySelector(s)
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+// Icônes lucide (mêmes dessins que l'app).
+const I = {
+  user: '<circle cx="10" cy="8" r="5"/><path d="M2 21a8 8 0 0 1 13.292-6"/><path d="m16 19 2 2 4-4"/>',
+  wifi: '<path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/>',
+  wifion: '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  sync: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>', x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  inbox: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  lock: '<rect x="3" y="11" width="18" height="11"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  app: '<rect x="2" y="4" width="20" height="16"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/>',
+  pulse: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+  file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', radio: '<circle cx="12" cy="12" r="2"/><path d="M4.93 19.07a10 10 0 0 1 0-14.14"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+}
+const EVICON = { app: 'app', folder: 'folder', warn: 'alert', block: 'ban', lock: 'lock', request: 'inbox', granted: 'check', denied: 'x', focus: 'target', agent_off: 'wifi', agent_on: 'wifion', clock: 'clock', break: 'clock', threshold: 'pulse', anomaly: 'pulse', gate: 'lock', newapp: 'app', newdevice: 'app', vm: 'app', guest: 'user', netpause: 'wifi' }
+const EVHOT = new Set(['block', 'lock', 'denied', 'focus', 'agent_off', 'clock', 'anomaly', 'vm', 'newdevice'])
+const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n] || ''}</svg>`
+let token = sessionStorage.getItem('m.token')
+let timer = null
+let childId = Number(localStorage.getItem('m.child')) || 0
+let freqMs = localStorage.getItem('m.freq') === null ? 10000 : Number(localStorage.getItem('m.freq'))
+let kids = []
+let lastHtml = ''
+let tick = 0
+let titles = { exe: '', list: [] } // « Contenu ouvert » de l'application en cours seulement
+let titlesOpen = false
+let side = null // demandes + état invité / internet / concentration : rafraîchis moins souvent en mode Live
+
+async function api(path, method = 'GET', body) {
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', 'X-Monitor-Client': 'mobile', Authorization: 'Bearer ' + (token || '') }, body: body ? JSON.stringify(body) : undefined })
+  // IMPORTANT : toute 401 (hors saisie du PIN) = session perdue. Les appels partent en parallèle : le premier vide le jeton,
+  // les suivants arrivent sans jeton ; il faut donc tester la route, pas la présence du jeton, sinon une erreur s'affiche par-dessus la connexion.
+  // Les sessions vivent en mémoire du serveur : un redémarrage du serveur suffit à les perdre.
+  if (r.status === 401 && path !== '/api/login') { logout(); throw new Error('401') }
+  const j = r.status === 204 ? {} : await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(j.error || 'HTTP ' + r.status)
+  return j
+}
+function toast(m) { const e = $('#toast'); e.textContent = m; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => (e.style.display = 'none'), 2200) }
+function fmt(sec) { const m = Math.round(sec / 60); return m >= 60 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : m + ' ' + t('mins') }
+const hhmm = ts => new Date(ts * 1000).toLocaleTimeString(lang === 'en' ? 'en-GB' : 'fr-FR', { hour: '2-digit', minute: '2-digit' })
+
+// ---- Icônes d'applications : demandées en lot au serveur, gardées en mémoire et en localStorage ----
+const icons = (() => { try { return JSON.parse(localStorage.getItem('m.icons') || '{}') } catch { return {} } })()
+const asked = new Map()
+function aiTag(exe) { return `<span class="ai" data-exe="${esc(exe)}">${esc((exe[0] || '?').toUpperCase())}</span>` }
+async function paintIcons() {
+  const spans = [...document.querySelectorAll('.ai[data-exe]')]
+  const need = [...new Set(spans.map(s => s.dataset.exe))].filter(e => !icons[e] && !(asked.get(e) > Date.now() - 30000))
+  if (need.length) {
+    need.forEach(e => asked.set(e, Date.now()))
+    try {
+      const found = await api('/api/icons?exes=' + encodeURIComponent(need.slice(0, 50).join(',')))
+      for (const [e, b64] of Object.entries(found)) icons[e] = 'data:image/png;base64,' + b64
+      try { localStorage.setItem('m.icons', JSON.stringify(Object.fromEntries(Object.entries(icons).slice(-200)))) } catch { /* quota : cache mémoire seul */ }
+    } catch { /* serveur ancien ou injoignable : les initiales restent */ }
+  }
+  document.querySelectorAll('.ai[data-exe]').forEach(s => {
+    const src = icons[s.dataset.exe]
+    if (src && !s.querySelector('img')) { s.textContent = ''; const im = document.createElement('img'); im.src = src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:contain'; s.appendChild(im) }
+  })
+}
+
+function loginView() {
+  clearInterval(timer)
+  $('#out').hidden = true; $('#refresh').hidden = true; $('#tools').hidden = true
+  $('#app').innerHTML = `<div class="login"><img src="/m/icon.png" alt=""><h2>${esc(t('login'))}</h2><div class="mut">${esc(t('pinHelp'))}</div>
+    <form id="f"><label for="pin">${esc(t('pin'))}</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" autofocus>
+    <p></p><button class="btn primary" style="width:100%">${ico('lock')}${esc(t('login'))}</button></form></div>`
+  $('#f').onsubmit = async e => {
+    e.preventDefault()
+    try { const r = await api('/api/login', 'POST', { pin: $('#pin').value }); token = r.token; sessionStorage.setItem('m.token', token); start() } catch { toast(t('bad')) }
+  }
+}
+function logout() { token = null; sessionStorage.removeItem('m.token'); lastHtml = ''; loginView() }
+
+async function act(path, body, label) {
+  try { await api(path, 'POST', body); toast(label || t('done')); side = null; refresh(true) } catch (e) { toast(t('err') + ': ' + e.message) }
+}
+
+// ---- Affichage : une fonction par carte, chacune renvoie du HTML ----
+const catColor = c => `var(--cat-${esc(c)}, var(--primary))`
+const card = (icon, title, body, extra = '') => `<div class="card"><h2 class="title">${ico(icon)}${title}${extra}</h2>${body}</div>`
+
+function evText(e) {
+  const E = T[lang].ev, c = cat(e.category), d = e.detail || ''
+  switch (e.kind) {
+    case 'app': return `<b>${esc(d)}</b> ${E.app}${e.category ? ' · ' + esc(c) : ''}`
+    case 'folder': return `${E.folder} <b>${esc(d)}</b>`
+    case 'warn': return `${E.warn} ${esc(c)}`
+    case 'block': return `${esc(c)} ${E.block}`
+    case 'request': case 'granted': case 'denied': return `${E[e.kind]} +${esc(d)} min · ${esc(c)}`
+    case 'focus': return `${E.focus} <b>${esc(d)}</b>`
+    case 'newapp': return `${E.newapp} <b>${esc(d)}</b>`
+    case 'newdevice': case 'vm': return `${E[e.kind]} <b>${esc(d)}</b>`
+    case 'guest': case 'netpause': return Number(d) > 0 ? `${E[e.kind]} · ${fmt(Number(d) * 60)}` : `${E[e.kind]} · ${lang === 'en' ? 'stopped' : 'arrêté'}`
+    default: return E[e.kind] || esc(e.kind)
+  }
+}
+
+function requestsCard(reqs) {
+  const body = reqs.length ? reqs.map(r => `<div style="padding:8px 0;border-top:1px solid var(--border)"><b>${esc(r.childName)}</b> — ${esc(t('wants'))} ${r.minutes} ${esc(t('mins'))} · ${esc(cat(r.category))}${r.note ? `<div class="mut">${esc(r.note)}</div>` : ''}
+    <div class="row" style="margin-top:8px"><button class="btn primary g" data-d="${r.id}:1">${ico('check')}${esc(t('ok'))}</button><button class="btn g" data-d="${r.id}:0">${ico('x')}${esc(t('no'))}</button></div></div>`).join('') : `<div class="empty">${esc(t('none'))}</div>`
+  return card('inbox', esc(t('requests')), body, reqs.length ? ` <span class="count">${reqs.length}</span>` : '')
+}
+
+function nowCard(ov, total) {
+  const l = ov.live || {}, st = l.state || 'unknown'
+  let body = `<div class="row"><span class="sq ${esc(st)}"></span><span class="g">${esc(t(st))}</span><b>${esc(t('total'))} : ${fmt(total)}</b></div>`
+  if (l.exe && st !== 'offline') body += `<div class="row" style="margin-top:8px">${aiTag(l.exe)}<b>${esc(l.exe)}</b>${l.category ? `<span class="mut">· ${esc(cat(l.category))}</span>` : ''}</div>`
+  // Contenu ouvert : titres de fenêtre vus dans l'application EN COURS (pas les autres), avec le temps passé.
+  if (l.exe && st !== 'offline' && titles.exe === l.exe && titles.list.length) {
+    const rows = titles.list.map(x => `<div class="tr">${ico('file')}<span class="g">${esc(x.title)}</span><em>${fmt(x.seconds)}</em></div>`).join('')
+    body += `<details class="tit"${titlesOpen ? ' open' : ''}><summary>${ico('file')}${esc(t('openContent'))} (${titles.list.length})</summary><div class="tl">${rows}</div></details>`
+  }
+  return card('radio', `${esc(t('now'))} · ${esc(ov.child.name)}`, body)
+}
+
+function quotasCard(ov) {
+  const rows = (ov.categories || []).filter(x => x.usedSec || x.limitMin).map(x => {
+    const lim = x.limitMin ? (x.limitMin + (x.extraMin || 0)) * 60 : 0
+    const pct = lim ? Math.min(100, x.usedSec / lim * 100) : 0
+    return `<div class="row"><span class="g">${esc(cat(x.category))}</span><span class="mut">${fmt(x.usedSec)}${lim ? ' / ' + fmt(lim) : ''}</span></div>${lim ? `<div class="bar"><i style="width:${pct}%;background:${x.usedSec >= lim ? 'var(--hot)' : catColor(x.category)}"></i></div>` : '<div style="height:6px"></div>'}`
+  }).join('')
+  return rows ? card('target', esc(t('quotas')), rows) : ''
+}
+
+function actionsCard(c, f) {
+  const g = f.guest, n = f.net, fo = f.focus
+  return `<div class="card"><div class="chips" style="margin:0">
+    <button class="btn ${g.active ? 'on' : ''}" data-a="${c.id}:guest:${g.active ? 0 : 60}">${ico('user')}${esc(g.active ? t('guestOff') : t('guest'))}</button>
+    <button class="btn ${n.active ? 'on' : ''}" data-a="${c.id}:netpause:${n.active ? 0 : 30}">${ico('wifi')}${esc(n.active ? t('netOff') : t('net'))}</button>
+    <button class="btn ${fo.active ? 'on' : ''}" data-a="${c.id}:focus/start:${fo.active ? 0 : 60}">${ico('target')}${esc(fo.active ? t('focusOff') : t('focus'))}</button>
+    <button class="btn" data-a="${c.id}:sync:">${ico('sync')}${esc(t('sync'))}</button></div></div>`
+}
+
+function hoursCard(ov) {
+  const h = ov.hours || []
+  if (!h.length) return ''
+  const max = Math.max(1, ...h), nowH = new Date().getHours()
+  const bars = h.map((s, i) => `<div title="${String(i).padStart(2, '0')} h : ${fmt(s)}"><i class="${i === nowH ? 'now' : ''}" style="height:${s > 0 ? Math.max(4, s / max * 100) : 0}%"></i></div>`).join('')
+  return card('clock', esc(t('hoursT')), `<div class="hours">${bars}</div><div class="axis"><span>0 h</span><span>6 h</span><span>12 h</span><span>18 h</span><span>24 h</span></div>`)
+}
+
+function appsCard(ov) {
+  const apps = (ov.apps || []).slice(0, 8)
+  if (!apps.length) return ''
+  const total = Math.max(1, (ov.apps || []).reduce((a, x) => a + x.seconds, 0))
+  const rows = apps.map(a => `<div style="margin-bottom:10px"><div class="row">${aiTag(a.exe)}<b class="g" style="overflow:hidden;text-overflow:ellipsis">${esc(a.exe)}</b><span class="mut">${fmt(a.seconds)} · ${Math.round(a.seconds / total * 100)} %</span></div>
+    <div class="bar" style="margin:4px 0 0"><i style="width:${a.seconds / total * 100}%;background:${catColor(a.category)}"></i></div></div>`).join('')
+  return card('app', esc(t('appsT')), rows)
+}
+
+function splitCard(ov) {
+  const parts = (ov.categories || []).filter(x => x.usedSec > 0)
+  const total = parts.reduce((a, x) => a + x.usedSec, 0)
+  if (!total) return ''
+  let off = 0
+  const arcs = parts.map(x => { const p = x.usedSec / total * 100, s = `<circle r="15.9155" cx="21" cy="21" fill="transparent" stroke="${catColor(x.category)}" stroke-width="6" stroke-dasharray="${p} ${100 - p}" stroke-dashoffset="${-off}"/>`; off += p; return s }).join('')
+  const leg = parts.map(x => `<div><i style="background:${catColor(x.category)}"></i><span class="g">${esc(cat(x.category))}</span><span class="mut">${fmt(x.usedSec)} · ${Math.round(x.usedSec / total * 100)} %</span></div>`).join('')
+  return card('pulse', esc(t('splitT')), `<div class="donut"><div class="c"><svg viewBox="0 0 42 42"><circle r="15.9155" cx="21" cy="21" fill="transparent" stroke="var(--muted)" stroke-width="6"/>${arcs}</svg><div class="mid"><span>${fmt(total)}</span></div></div><div class="leg">${leg}</div></div>`)
+}
+
+function weekCard(ov) {
+  const w = ov.week || []
+  if (!w.length) return ''
+  const wc = {}; (ov.weekCats || []).forEach(x => { wc[x.day] = x.byCat || {} })
+  const max = Math.max(1, ...w.map(d => d.seconds))
+  const cols = w.map(d => {
+    const by = Object.entries(wc[d.day] || {}).filter(([, s]) => s > 0)
+    const segs = by.length ? by.map(([c, s]) => `<i style="flex:${s};background:${catColor(c)}"></i>`).join('') : (d.seconds ? `<i style="flex:1;background:var(--primary)"></i>` : '')
+    return `<div class="d" title="${esc(d.day)} : ${fmt(d.seconds)}"><div class="s" style="height:${d.seconds / max * 100}%">${segs}</div></div>`
+  }).join('')
+  const labels = w.map(d => `<span>${T[lang].days[new Date(d.day + 'T12:00:00').getDay()]}</span>`).join('')
+  return card('clock', esc(t('weekT')), `<div class="week">${cols}</div><div class="weekl">${labels}</div>`)
+}
+
+function eventsCard(ov) {
+  const ev = (ov.events || []).slice(0, 15)
+  const body = ev.length ? ev.map(e => `<div class="ev ${EVHOT.has(e.kind) ? 'hot' : ''}"><time>${hhmm(e.ts)}</time>${e.kind === 'app' && e.detail ? aiTag(e.detail) : ico(EVICON[e.kind] || 'app')}<span class="g">${evText(e)}</span></div>`).join('') : `<div class="empty">${esc(t('nothing'))}</div>`
+  return card('clock', esc(t('recent')), body)
+}
+
+// ---- Chargement : demandes + état invité / internet / concentration (« side »), puis l'aperçu de l'enfant choisi ----
+function fillKids() {
+  const sel = $('#child')
+  if (!kids.some(k => k.id === childId)) childId = kids[0] ? kids[0].id : 0
+  const sig = kids.map(k => k.id + k.name).join('|')
+  if (sel.dataset.sig !== sig) { sel.innerHTML = kids.map(k => `<option value="${k.id}">${esc(k.name)}</option>`).join(''); sel.dataset.sig = sig }
+  sel.value = String(childId)
+  $('#child').parentElement.hidden = kids.length < 2 // un seul enfant : rien à choisir
+}
+async function loadSide() {
+  const [k, reqs] = await Promise.all([api('/api/children'), api('/api/requests?status=pending')])
+  kids = k; fillKids()
+  let flags = null
+  if (childId) {
+    const [guest, net, focus] = await Promise.all(['guest', 'netpause', 'focus'].map(p => api('/api/children/' + childId + '/' + p)))
+    flags = { guest, net, focus }
+  }
+  side = { reqs, flags }
+}
+
+async function refresh(force) {
+  if (!token) return
+  try {
+    // Mode Live (1 s) : seul l'aperçu est relu chaque seconde, le reste toutes les 10 mesures.
+    if (force || !side || freqMs !== 1000 || tick % 10 === 0) await loadSide()
+    tick++
+    let html = requestsCard(side.reqs)
+    if (childId && side.flags) {
+      const ov = await api('/api/children/' + childId + '/overview' + (freqMs === 1000 ? '?live=1' : ''))
+      const total = (ov.categories || []).reduce((a, x) => a + x.usedSec, 0)
+      const cur = ov.live && ov.live.state !== 'offline' ? ov.live.exe : ''
+      if (!cur) titles = { exe: '', list: [] }
+      else if (titles.exe !== cur || freqMs !== 1000 || tick % 5 === 0) { // en Live : toutes les 5 mesures seulement
+        try { titles = { exe: cur, list: await api('/api/children/' + childId + '/apps/' + encodeURIComponent(cur) + '/titles') } } catch { titles = { exe: cur, list: [] } }
+      }
+      html += nowCard(ov, total) + quotasCard(ov) + actionsCard(ov.child, side.flags) + hoursCard(ov) + appsCard(ov) + splitCard(ov) + weekCard(ov) + eventsCard(ov)
+    }
+    if (html !== lastHtml) { // ne touche pas au DOM si rien n'a changé : pas de scintillement ni de saut de défilement
+      lastHtml = html
+      $('#app').innerHTML = html
+      document.querySelectorAll('[data-d]').forEach(b => (b.onclick = () => { const [id, ap] = b.dataset.d.split(':'); act('/api/requests/' + id + '/decide', { approve: ap === '1' }) }))
+      document.querySelectorAll('[data-a]').forEach(b => (b.onclick = () => { const [id, what, min] = b.dataset.a.split(':'); act('/api/children/' + id + '/' + what, what === 'sync' ? undefined : { minutes: +min }) }))
+    }
+    document.querySelectorAll('details.tit').forEach(d => { d.ontoggle = () => { titlesOpen = d.open } })
+    paintIcons()
+  } catch (e) { if (e.message !== '401') $('#app').innerHTML = `<div class="card mut">${esc(t('err'))}: ${esc(e.message)}</div>`, lastHtml = '' }
+}
+
+// ---- Fréquence d'actualisation (mêmes choix que l'app) ----
+const FREQ = [[1000, 'Live (1 s)'], [10000, '10 s'], [30000, '30 s'], [60000, '1 min'], [300000, '5 min'], [0, null]]
+function fillFreq() {
+  $('#freq').innerHTML = FREQ.map(([ms, l]) => `<option value="${ms}">${esc(l || t('manual'))}</option>`).join('')
+  $('#freq').value = String(freqMs)
+}
+function restartTimer() { clearInterval(timer); if (freqMs > 0 && token) timer = setInterval(() => { if (!document.hidden) refresh() }, freqMs) }
+
+function start() {
+  $('#out').hidden = false; $('#refresh').hidden = false; $('#tools').hidden = false
+  fillFreq(); side = null; lastHtml = ''; refresh(true); restartTimer()
+}
+function paint() { document.documentElement.lang = lang; lastHtml = ''; if (token) { fillFreq(); refresh(true) } else loginView() }
+
+$('#child').onchange = e => { childId = Number(e.target.value); localStorage.setItem('m.child', childId); side = null; lastHtml = ''; refresh(true) }
+$('#freq').onchange = e => { freqMs = Number(e.target.value); localStorage.setItem('m.freq', freqMs); restartTimer(); refresh(true) }
+$('#lang').onclick = () => { lang = lang === 'fr' ? 'en' : 'fr'; localStorage.setItem('m.lang', lang); paint() }
+$('#out').onclick = logout
+$('#refresh').onclick = () => refresh(true)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/m/sw.js').catch(() => {})
+paint(); if (token) start()
+</script>
+</body>
+</html>
