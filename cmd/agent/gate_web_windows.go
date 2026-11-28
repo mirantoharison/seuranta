@@ -30,7 +30,7 @@ import (
 // et marche aussi avec un serveur en HTTPS auto-signé. Le relais refuse toute requête dont l'hôte n'est pas le nôtre
 // (contre une page web quelconque qui viserait ce port) et ne couvre que les chemins de l'écran d'accès.
 //
-// L'hôte est `tauri.localhost` (résolu vers 127.0.0.1 par WebView2) : un passkey créé dans l'app Monitor est lié à ce
+// L'hôte est `tauri.localhost` (résolu vers 127.0.0.1 par WebView2) : un passkey créé dans l'app Seuranta est lié à ce
 // nom de domaine, donc utilisable ici. L'écran natif (gate_windows.go) reste dessous en secours.
 
 //go:embed all:gateui
@@ -150,7 +150,7 @@ func (a *agent) gateSetServer(w http.ResponseWriter, r *http.Request, base strin
 	_ = json.NewEncoder(w).Encode(map[string]string{"server": srv})
 }
 
-// gateRelay transmet une requête de la page au serveur Monitor, avec le jeton de l'appareil.
+// gateRelay transmet une requête de la page au serveur Seuranta, avec le jeton de l'appareil.
 func (a *agent) gateRelay(w http.ResponseWriter, r *http.Request, base string) {
 	if r.Host != strings.TrimPrefix(base, "http://") {
 		http.Error(w, "hôte refusé", http.StatusForbidden)
@@ -267,11 +267,11 @@ func (g *appGate) run(base string) {
 	defer runtime.UnlockOSThread()
 	start := time.Now()
 	// Profil WebView2 propre à l'écran d'accès, dans le profil Windows de l'enfant (le seul endroit où il peut écrire).
-	profile := filepath.Join(os.Getenv("LOCALAPPDATA"), "Monitor", "gate-webview")
+	profile := filepath.Join(os.Getenv("LOCALAPPDATA"), "Seuranta", "gate-webview")
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
 		DataPath:      profile,
 		AutoFocus:     true,
-		WindowOptions: webview2.WindowOptions{Title: "Monitor - accès", Width: 1280, Height: 800, Center: true},
+		WindowOptions: webview2.WindowOptions{Title: "Seuranta - accès", Width: 1280, Height: 800, Center: true},
 	})
 	if w == nil {
 		g.mu.Lock()

@@ -20,15 +20,15 @@ import (
 )
 
 // Pause d'internet : le serveur (parent) demande de couper le réseau de ce PC pendant N minutes (repas, devoirs).
-// Réalisée par deux règles du Pare-feu Windows qui bloquent tout trafic SORTANT SAUF vers le serveur Monitor — l'agent
+// Réalisée par deux règles du Pare-feu Windows qui bloquent tout trafic SORTANT SAUF vers le serveur Seuranta — l'agent
 // doit rester joignable pour recevoir la fin de la pause. Nécessite les droits administrateur ; sans eux, l'échec est
 // seulement journalisé (la pause n'a pas lieu, le reste de la surveillance continue).
 // IMPORTANT : les règles sont retirées au démarrage de l'agent (reste d'un arrêt brutal) et à l'échéance, par un
 // minuteur local : une pause ne peut pas rester coincée si le serveur disparaît.
 
 const (
-	netRule4 = "MonitorNetPause4"
-	netRule6 = "MonitorNetPause6"
+	netRule4 = "SeurantaNetPause4"
+	netRule6 = "SeurantaNetPause6"
 )
 
 var (
@@ -138,7 +138,7 @@ func (a *agent) applyNetPause(r heartbeatResp) {
 	}
 }
 
-// runNetGuard : assistant réseau, lancé en SYSTEM par la tâche planifiée « MonitorNetGuard » (install.ps1 -Protected).
+// runNetGuard : assistant réseau, lancé en SYSTEM par la tâche planifiée « SeurantaNetGuard » (install.ps1 -Protected).
 // Il ne mesure rien et n'affiche rien : il demande au serveur (route légère /api/agent/netpause, sans effet sur le
 // décompte) si internet doit être coupé, et applique les règles du pare-feu. L'enfant, en compte standard, ne peut ni
 // l'arrêter ni modifier son exécutable (répertoire en lecture seule pour lui).
@@ -192,13 +192,13 @@ func runNetGuard(cfg config, dir string) int {
 // validation dans l'app. Codes de sortie : 0 succès, 2 emplacement non sûr, 3 échec du planificateur, 4 pas administrateur.
 //
 // IMPORTANT : la tâche SYSTEM exécute CE fichier. S'il était modifiable par l'enfant (ex. %LOCALAPPDATA%), il pourrait
-// le remplacer et obtenir SYSTEM. On refuse donc tout emplacement autre que %ProgramData%\Monitor\agent, que
+// le remplacer et obtenir SYSTEM. On refuse donc tout emplacement autre que %ProgramData%\Seuranta\agent, que
 // `install.ps1 -Protected` rend en lecture seule pour les comptes standard.
 
-const guardTask = "MonitorNetGuard"
+const guardTask = "SeurantaNetGuard"
 
 func safeAgentDir() string {
-	return filepath.Join(os.Getenv("ProgramData"), "Monitor", "agent")
+	return filepath.Join(os.Getenv("ProgramData"), "Seuranta", "agent")
 }
 
 func schtasks(args ...string) error {
@@ -210,7 +210,7 @@ func schtasks(args ...string) error {
 	return nil
 }
 
-// setupNetGuard crée (remove=false) ou retire (remove=true) la tâche planifiée « MonitorNetGuard » ; renvoie le code de sortie.
+// setupNetGuard crée (remove=false) ou retire (remove=true) la tâche planifiée « SeurantaNetGuard » ; renvoie le code de sortie.
 func setupNetGuard(exe string, remove bool) int {
 	if !isElevated() {
 		return 4

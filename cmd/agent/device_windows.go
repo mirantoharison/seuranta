@@ -142,7 +142,7 @@ func collectDevice() deviceInfo {
 	if guid == "" {
 		guid = "host:" + strings.ToLower(host)
 	}
-	sum := sha256.Sum256([]byte("monitor-device-v1|" + guid + "|" + d.CPU + "|" + d.Model))
+	sum := sha256.Sum256([]byte("seuranta-device-v1|" + guid + "|" + d.CPU + "|" + d.Model))
 	d.Sig = hex.EncodeToString(sum[:])[:16]
 	return d
 }

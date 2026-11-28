@@ -62,7 +62,7 @@ const (
 	// Un écart supérieur entre deux mesures = veille / gel du processus : non décompté.
 	maxSampleGap = 3 * sampleInterval
 	runKey       = `Software\Microsoft\Windows\CurrentVersion\Run`
-	runValue     = "MonitorAgent"
+	runValue     = "SeurantaAgent"
 	// Échantillons conservés hors-ligne (le plus ancien est abandonné au-delà).
 	maxPending = 500
 	// Plafond serveur par requête (cf. api.heartbeat).
@@ -78,7 +78,7 @@ var (
 	procShowWindow    = user32.NewProc("ShowWindow")
 	procGetTickCount  = kernel32.NewProc("GetTickCount")
 	procGetWindowText = user32.NewProc("GetWindowTextW")
-	protectedProcess  = map[string]bool{"explorer": true, "winlogon": true, "csrss": true, "system": true, "lockapp": true, "monitor-agent": true}
+	protectedProcess  = map[string]bool{"explorer": true, "winlogon": true, "csrss": true, "system": true, "lockapp": true, "seuranta-agent": true}
 	browserProcess    = map[string]bool{"chrome": true, "msedge": true, "firefox": true, "brave": true, "opera": true, "vivaldi": true}
 )
 
@@ -127,7 +127,7 @@ type heartbeatResp struct {
 	// MinimizeExes / MuteExes : applis dont il faut réduire la fenêtre / couper le son (règles « réduire » et « couper le son »).
 	MinimizeExes []string `json:"minimizeExes"`
 	MuteExes     []string `json:"muteExes"`
-	// NetPause / NetUntil : couper internet (hors serveur Monitor) jusqu'à NetUntil (secondes Unix).
+	// NetPause / NetUntil : couper internet (hors serveur Seuranta) jusqu'à NetUntil (secondes Unix).
 	NetPause bool  `json:"netPause"`
 	NetUntil int64 `json:"netUntil"`
 }
@@ -152,7 +152,7 @@ func run() int {
 	tokenFlag := flag.String("token", "", "jeton de l'appareil (défaut: config.json)")
 	install := flag.Bool("install", false, "démarrer automatiquement à l'ouverture de session")
 	uninstall := flag.Bool("uninstall", false, "retirer le démarrage automatique")
-	netguard := flag.Bool("netguard", false, "assistant réseau (pause d'internet), lancé en SYSTEM par la tâche MonitorNetGuard")
+	netguard := flag.Bool("netguard", false, "assistant réseau (pause d'internet), lancé en SYSTEM par la tâche SeurantaNetGuard")
 	setupGuard := flag.Bool("setup-netguard", false, "installer la tâche de l'assistant réseau (administrateur ; lancé par l'écran enfant)")
 	removeGuard := flag.Bool("remove-netguard", false, "retirer la tâche de l'assistant réseau (administrateur)")
 	flag.Parse()
@@ -600,7 +600,7 @@ func (a *agent) enforceBackground(r heartbeatResp) {
 	}
 }
 
-// notify annonce une alerte à l'enfant. D'abord par l'écran enfant (l'app Monitor : fenêtre de son style) ; la fenêtre
+// notify annonce une alerte à l'enfant. D'abord par l'écran enfant (l'app Seuranta : fenêtre de son style) ; la fenêtre
 // système n'apparaît qu'en SECOURS, si l'app ne l'a pas prise en charge sous alertWait (fermée, pas connectée, réduite).
 // alertID = 0 (serveur plus ancien, ou alerte déjà annoncée) : pas d'attente, fenêtre système directe.
 func (a *agent) notify(kind, title, msg string, alertID int64) {

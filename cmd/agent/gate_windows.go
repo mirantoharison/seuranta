@@ -183,7 +183,7 @@ func (g *gateUI) run() {
 	g.brushEdit, _, _ = procCreateSolidBrush.Call(cDark)
 	g.brushBrand, _, _ = procCreateSolidBrush.Call(cBrand)
 	cursor, _, _ := procLoadCursorW.Call(0, 32512) // IDC_ARROW
-	class := utf16("MonitorGate")
+	class := utf16("SeurantaGate")
 	wc := wndClassEx{wndProc: syscall.NewCallback(g.wndProc), instance: hinst, cursor: cursor, background: g.brush, class: uintptr(unsafe.Pointer(class))}
 	wc.size = uint32(unsafe.Sizeof(wc))
 	procRegisterClassExW.Call(uintptr(unsafe.Pointer(&wc)))
@@ -197,7 +197,7 @@ func (g *gateUI) run() {
 	g.sw, g.sh = int(pw), int(ph)
 	g.cx, g.cy = int(pw)/2-int(vx), int(ph)/2-int(vy)
 	// WS_POPUP ; WS_EX_TOPMOST | WS_EX_TOOLWINDOW (pas de bouton dans la barre des tâches)
-	g.hwnd, _, _ = procCreateWindowExW.Call(0x88, uintptr(unsafe.Pointer(class)), textOf("Monitor"), 0x80000000, vx, vy, vw, vh, 0, 0, hinst, 0)
+	g.hwnd, _, _ = procCreateWindowExW.Call(0x88, uintptr(unsafe.Pointer(class)), textOf("Seuranta"), 0x80000000, vx, vy, vw, vh, 0, 0, hinst, 0)
 
 	font := func(h int, weight int) uintptr {
 		f, _, _ := procCreateFontW.Call(uintptr(-h), 0, 0, 0, uintptr(weight), 0, 0, 0, 1, 0, 0, 5, 0, textOf("Segoe UI"))
@@ -347,7 +347,7 @@ func (g *gateUI) paint(hwnd uintptr) {
 	g.fill(hdc, rect{cxm - 2, top + 60, cxm + 2, top + 72}, g.brushBrand) // fente du trou de serrure
 
 	// Pied de page : rappel de qui décide.
-	g.text(hdc, "Monitor · contrôle parental", rect{int32(ox), int32(oy + g.sh - 84), int32(ox + g.sw), int32(oy + g.sh - 56)}, g.fonts.label, cMuted, 1|0x20)
+	g.text(hdc, "Seuranta · contrôle parental", rect{int32(ox), int32(oy + g.sh - 84), int32(ox + g.sw), int32(oy + g.sh - 56)}, g.fonts.label, cMuted, 1|0x20)
 	g.text(hdc, "Ton accès est validé par tes parents ou grâce à tes codes personnels.", rect{int32(ox), int32(oy + g.sh - 58), int32(ox + g.sw), int32(oy + g.sh - 34)}, g.fonts.small, cMuted, 1|0x20)
 	procEndPaint.Call(hwnd, uintptr(unsafe.Pointer(&ps)))
 }
