@@ -53,7 +53,7 @@ export function BreakCard({ childId, name }: { childId: number; name: string }) 
   return (
     <Card>
       <CardHeader>
-        <Title icon={Coffee}>Rappel de pause · {name}</Title>
+        <Title icon={Coffee}>{tr(`Rappel de pause · ${name}`, `Break reminder · ${name}`)}</Title>
         <CardDescription>{tr(`Après un long moment d’utilisation continue, ${name} reçoit une alerte douce l’invitant à se lever. Rien n’est fermé ni verrouillé. S’arrêter assez longtemps remet le compteur à zéro.`, `After a long stretch of continuous use, ${name} gets a gentle alert inviting them to get up. Nothing is closed or locked. Stopping long enough resets the counter to zero.`)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -78,7 +78,7 @@ export function InsightsCard({ childId, name }: { childId: number; name: string 
   return (
     <Card>
       <CardHeader>
-        <Title icon={Activity}>Alertes d’usage · {name}</Title>
+        <Title icon={Activity}>{tr(`Alertes d’usage · ${name}`, `Usage alerts · ${name}`)}</Title>
         <CardDescription>{tr(`Le serveur note dans le journal d’activité (et dans le bilan) quand l’usage sort de l’ordinaire. ${name} n’en est pas prévenu et rien n’est bloqué.`, `The server records in the activity log (and in the summary) when usage goes beyond the ordinary. ${name} is not told and nothing is blocked.`)}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -88,7 +88,7 @@ export function InsightsCard({ childId, name }: { childId: number; name: string 
         </div>
         <div className={cn('flex flex-wrap items-center gap-x-6 gap-y-2', !draft.threshold && 'opacity-50')}>
           <label className="flex items-center gap-2">{tr('Alerter à partir de', 'Alert from')}<NumSelect aria={tr('Seuil journalier', 'Daily threshold')} disabled={!draft.threshold} value={draft.dailyMin} options={[60, 120, 180, 240, 300, 360]} format={n => fmtDuration(n * 60)} onChange={dailyMin => setDraft(d => d && ({ ...d, dailyMin }))} /></label>
-          <label className="flex items-center gap-2">{tr('Série de jours', 'Streak of days')}<NumSelect aria={tr('Série de jours', 'Streak of days')} disabled={!draft.threshold} value={draft.streakDays} options={[0, 2, 3, 5, 7]} format={n => (n === 0 ? 'Pas d’alerte' : `${n} jours de suite`)} onChange={streakDays => setDraft(d => d && ({ ...d, streakDays }))} /></label>
+          <label className="flex items-center gap-2">{tr('Série de jours', 'Streak of days')}<NumSelect aria={tr('Série de jours', 'Streak of days')} disabled={!draft.threshold} value={draft.streakDays} options={[0, 2, 3, 5, 7]} format={n => (n === 0 ? tr('Pas d’alerte', 'No alert') : tr(`${n} jours de suite`, `${n} days in a row`))} onChange={streakDays => setDraft(d => d && ({ ...d, streakDays }))} /></label>
         </div>
         <div className="flex items-center gap-3">
           <Switch checked={draft.anomalies} aria-label={tr('Détecter les anomalies', 'Detect anomalies')} onCheckedChange={anomalies => setDraft(d => d && ({ ...d, anomalies }))} />

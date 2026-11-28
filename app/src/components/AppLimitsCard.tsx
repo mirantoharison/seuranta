@@ -36,7 +36,7 @@ export default function AppLimitsCard({ childId, name }: { childId: number; name
   return (
     <Card>
       <CardHeader>
-        <Title icon={Hourglass}>Quota par application · {name}</Title>
+        <Title icon={Hourglass}>{tr(`Quota par application · ${name}`, `Per-application quota · ${name}`)}</Title>
         <CardDescription>{tr('Un plafond de temps par jour pour une application précise, en plus du quota de sa catégorie (le plus strict s’applique). Ce que Seuranta fait ensuite suit les règles de sa catégorie, mais l’enfant ne peut pas demander de temps en plus pour ce quota.', 'A daily time cap for one specific application, on top of its category quota (the strictest applies). What Seuranta does next follows its category’s rules, but the child cannot ask for more time for this quota.')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">

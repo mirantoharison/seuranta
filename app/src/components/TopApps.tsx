@@ -71,9 +71,9 @@ export default function TopApps({ apps, paths, blockedCats, locked }: {
                   <div className="h-1.5 w-full bg-muted"><div className="h-full" style={{ width: `${(a.seconds / total) * 100}%`, background: CATEGORY_COLOR[a.category] }} /></div>
                 </div>
                 <span className="w-20 shrink-0 text-right leading-7 tabular-nums">{fmtDuration(a.seconds)}</span>
-                <span title={reason || `Lancer ${a.exe}`}>
-                  <Button size="sm" variant="outline" disabled={!!reason || busy === a.exe} aria-label={`Lancer ${a.exe}`} onClick={() => run(a)}>
-                    {busy === a.exe ? <Loader2 className="animate-spin" /> : <Play />}Lancer
+                <span title={reason || tr(`Lancer ${a.exe}`, `Launch ${a.exe}`)}>
+                  <Button size="sm" variant="outline" disabled={!!reason || busy === a.exe} aria-label={tr(`Lancer ${a.exe}`, `Launch ${a.exe}`)} onClick={() => run(a)}>
+                    {busy === a.exe ? <Loader2 className="animate-spin" /> : <Play />}{tr('Lancer', 'Launch')}
                   </Button>
                 </span>
               </li>

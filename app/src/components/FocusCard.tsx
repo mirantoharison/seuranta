@@ -65,14 +65,14 @@ export default function FocusCard({ childId, name }: { childId: number; name: st
   return (
     <Card>
       <CardHeader>
-        <Title icon={Target}>Mode concentration · {name}</Title>
+        <Title icon={Target}>{tr(`Mode concentration · ${name}`, `Focus mode · ${name}`)}</Title>
         <CardDescription>{tr('Pendant la plage, seules les applications scolaires (et celles toujours autorisées) restent utilisables : le reste est fermé, même s’il reste du temps. Un temps accordé ne le lève pas.', 'During the time range, only school applications (and always-allowed ones) stay usable: everything else is closed, even if time remains. Granted time does not lift it.')}{' '}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className={cn('flex flex-wrap items-center gap-3 border p-3', state.active && 'border-brand bg-brand/5')}>
           <Target className={cn('size-5 shrink-0', state.active ? 'text-brand' : 'text-muted-foreground')} aria-hidden />
           <span className="mr-auto">
-            {state.active ? <>{tr('Concentration en cours jusqu’à', 'Focus running until')}{' '}<strong>{hhmm(state.endsAt ?? 0)}</strong></> : 'Concentration inactive'}
+            {state.active ? <>{tr('Concentration en cours jusqu’à', 'Focus running until')}{' '}<strong>{hhmm(state.endsAt ?? 0)}</strong></> : tr('Concentration inactive', 'Focus inactive')}
           </span>
           {state.active
             ? <Button variant="outline" onClick={() => void start(0)}><Square />{tr('Arrêter', 'Stop')}</Button>

@@ -17,9 +17,9 @@ const KID_COLORS = ['#e8322a', '#71717a', '#f08ca0', '#b32620', '#3f3f46', '#fda
 
 function stateOf(f: FamilyChild) {
   switch (f.live.state) {
-    case 'counting': return { dot: 'bg-ok', text: `En cours${f.live.category ? ` · ${CATEGORY_LABEL[f.live.category] ?? f.live.category}` : ''}` }
-    case 'paused': return { dot: 'bg-warn', text: 'En pause' }
-    case 'offline': return { dot: 'bg-hot', text: 'Hors-ligne' }
+    case 'counting': return { dot: 'bg-ok', text: tr(`En cours${f.live.category ? ` · ${CATEGORY_LABEL[f.live.category] ?? f.live.category}` : ''}`, `Active${f.live.category ? ` · ${CATEGORY_LABEL[f.live.category] ?? f.live.category}` : ''}`) }
+    case 'paused': return { dot: 'bg-warn', text: tr('En pause', 'Paused') }
+    case 'offline': return { dot: 'bg-hot', text: tr('Hors-ligne', 'Offline') }
     default: return { dot: 'bg-muted-foreground', text: tr('Aucune mesure', 'No sample') }
   }
 }
@@ -64,7 +64,7 @@ export default function FamilyPage({ refreshMs, onOpen }: { refreshMs: number; o
                     : <Chip icon={LockKeyholeOpen} text={tr(`Accès jusqu’à ${hhmm(f.gate.until ?? 0)}`, `Access until ${hhmm(f.gate.until ?? 0)}`)} />)}
                   {f.inBedtime && <Chip icon={Moon} text={tr('Heure de dormir', 'Bedtime')} />}
                   {f.focusActive && <Chip icon={Target} text="Concentration" />}
-                  {f.pending > 0 && <button type="button" onClick={() => onOpen(f.child.id, 'requests')}><Chip icon={Inbox} text={`${f.pending} demande${f.pending > 1 ? 's' : ''} en attente`} hot /></button>}
+                  {f.pending > 0 && <button type="button" onClick={() => onOpen(f.child.id, 'requests')}><Chip icon={Inbox} text={tr(`${f.pending} demande${f.pending > 1 ? 's' : ''} en attente`, `${f.pending} pending request${f.pending > 1 ? 's' : ''}`)} hot /></button>}
                   {f.blocks24h > 0 && <Chip icon={Ban} text={`${f.blocks24h} blocage${f.blocks24h > 1 ? 's' : ''} (24 h)`} />}
                 </div>
                 {f.gate?.required && f.gate.pending && (

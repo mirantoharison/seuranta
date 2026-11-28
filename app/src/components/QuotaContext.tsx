@@ -42,9 +42,9 @@ export default function QuotaContext({ q, category, requestMin, ifGranted = tr('
           <TrendingUp className="size-3.5 shrink-0" aria-hidden />
           {cap > 0 ? (
             <span>
-              {ifGranted} (+{requestMin} min) : quota du jour <span className="font-medium text-foreground tabular-nums">{fmtDuration(capAfter * 60)}</span>
-              {' · '}reste <span className="font-medium text-foreground tabular-nums">{fmtDuration(leftAfter)}</span>
-              <span className="tabular-nums"> (au lieu de {fmtDuration(leftNow)})</span>
+              {ifGranted} (+{requestMin} min){tr(' : quota du jour ', ': day quota ')}<span className="font-medium text-foreground tabular-nums">{fmtDuration(capAfter * 60)}</span>
+              {' · '}<span className="font-medium text-foreground tabular-nums">{fmtDuration(leftAfter)}</span> {tr('restantes', 'left')}
+              <span className="tabular-nums"> {tr(`(au lieu de ${fmtDuration(leftNow)})`, `(instead of ${fmtDuration(leftNow)})`)}</span>
             </span>
           ) : <span>{tr(`Aucune limite aujourd’hui : ces ${requestMin} min ne changeraient rien.`, `No limit today: these ${requestMin} min would change nothing.`)}</span>}
         </div>

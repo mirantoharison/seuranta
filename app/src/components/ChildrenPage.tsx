@@ -20,9 +20,9 @@ const err = (e: unknown) => toast.error((e as Error).message)
 /** État en direct, en un mot : suffisamment pour repérer d'un coup d'œil quel enfant est en train d'utiliser son PC. */
 function liveBadge(live?: Live) {
   switch (live?.state) {
-    case 'counting': return { dot: 'bg-ok', text: `En cours${live.category ? ` · ${CATEGORY_LABEL[live.category] ?? live.category}` : ''}` }
-    case 'paused': return { dot: 'bg-warn', text: 'En pause' }
-    case 'offline': return { dot: 'bg-hot', text: 'Hors-ligne' }
+    case 'counting': return { dot: 'bg-ok', text: tr(`En cours${live.category ? ` · ${CATEGORY_LABEL[live.category] ?? live.category}` : ''}`, `Active${live.category ? ` · ${CATEGORY_LABEL[live.category] ?? live.category}` : ''}`) }
+    case 'paused': return { dot: 'bg-warn', text: tr('En pause', 'Paused') }
+    case 'offline': return { dot: 'bg-hot', text: tr('Hors-ligne', 'Offline') }
     default: return { dot: 'bg-muted-foreground', text: tr('Aucune mesure', 'No sample') }
   }
 }
@@ -64,7 +64,7 @@ function ChildCard({ child, onEdit }: { child: Child; onEdit: () => void }) {
       <CardContent className="space-y-3">
         <div className="grid grid-cols-3 gap-3">
           <Info icon={Timer} label={tr('Aujourd’hui', 'Today')} value={today === null ? '…' : fmtDuration(today)} />
-          <Info icon={Hourglass} label={tight ? `Reste · ${CATEGORY_LABEL[tight.category]}` : 'Reste'} value={tight ? fmtDuration(tight.remainingSec ?? 0) : o ? tr('Illimité', 'Unlimited') : '…'} />
+          <Info icon={Hourglass} label={tight ? tr(`Reste · ${CATEGORY_LABEL[tight.category]}`, `Left · ${CATEGORY_LABEL[tight.category]}`) : tr('Reste', 'Left')} value={tight ? fmtDuration(tight.remainingSec ?? 0) : o ? tr('Illimité', 'Unlimited') : '…'} />
           <Info icon={BedDouble} label={tr('Coucher', 'Bedtime')} value={bedSummary(child)} />
         </div>
         {(child.limitsWe || (child.bedWeStart && child.bedWeEnd)) && (

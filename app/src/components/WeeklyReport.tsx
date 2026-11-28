@@ -107,7 +107,7 @@ export default function WeeklyReport({ scope, load, refreshMs }: { scope: string
                 <Row icon={TriangleAlert} text="Avertissements" n={ev.warn ?? 0} />
                 <Row icon={Ban} text={tr('Limites atteintes (blocages)', 'Limits reached (blocks)')} n={(ev.block ?? 0) + (ev.focus ?? 0)} hot />
                 <Row icon={Inbox} text={tr('Demandes de temps', 'Time requests')} n={ev.request ?? 0} extra={(ev.granted ?? 0) + (ev.denied ?? 0) > 0 ? tr(`${ev.granted ?? 0} accordée${(ev.granted ?? 0) > 1 ? 's' : ''}, ${ev.denied ?? 0} refusée${(ev.denied ?? 0) > 1 ? 's' : ''}`, `${ev.granted ?? 0} granted, ${ev.denied ?? 0} denied`) : undefined} />
-                <Row icon={TriangleAlert} text="Alertes d’usage et anomalies" n={(ev.threshold ?? 0) + (ev.anomaly ?? 0)} hot />
+                <Row icon={TriangleAlert} text={tr('Alertes d’usage et anomalies', 'Usage alerts and anomalies')} n={(ev.threshold ?? 0) + (ev.anomaly ?? 0)} hot />
                 <Row icon={Hourglass} text={tr('Temps accordé', 'Time granted')} n={r.grantedMin} unit="min" />
                 {(ev.agent_off ?? 0) + (ev.clock ?? 0) > 0 && <Row icon={TriangleAlert} text={tr('Agent hors-ligne / horloge changée', 'Agent offline / clock changed')} n={(ev.agent_off ?? 0) + (ev.clock ?? 0)} hot />}
               </ul>

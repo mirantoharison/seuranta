@@ -30,7 +30,7 @@ const DEFAULT_WAKE = '07:00'
 const PROFILES = lazy(() => ([
   { id: 'strict', label: 'Strict', icon: ShieldCheck, values: { games: 30, social: 30, video: 45, web: 60 } },
   { id: 'moderate', label: tr('Modéré', 'Moderate'), icon: Scale, values: { games: 60, social: 60, video: 90, web: 120 } },
-  { id: 'relaxed', label: 'Souple', icon: Coffee, values: { games: 120, social: 120, video: 180, web: 240 } },
+  { id: 'relaxed', label: tr('Souple', 'Relaxed'), icon: Coffee, values: { games: 120, social: 120, video: 180, web: 240 } },
   { id: 'none', label: tr('Sans limite', 'No limit'), icon: InfinityIcon, values: Object.fromEntries(CATEGORIES.map(c => [c, 0])) as Record<string, number> },
 ] as const))
 
@@ -339,7 +339,7 @@ export function LimitsTab({ o, onSaved }: { o: Overview; onSaved: () => void }) 
           <CardContent className="space-y-0.5">
             <div className="flex items-center gap-1.5 text-muted-foreground">{isNight ? <Moon className="size-3.5 shrink-0" aria-hidden /> : <Sun className="size-3.5 shrink-0" aria-hidden />}{tr('État actuel', 'Current state')}</div>
             <div className={cn('text-2xl font-semibold tracking-tight', isNight ? 'text-hot' : 'text-ok')}>{isNight ? tr('Nuit', 'Night') : tr('Jour', 'Day')}</div>
-            <div className={cn(isNight ? 'text-hot' : 'text-ok')}>{isNight ? tr('PC verrouillé', 'PC locked') : 'PC utilisable'}</div>
+            <div className={cn(isNight ? 'text-hot' : 'text-ok')}>{isNight ? tr('PC verrouillé', 'PC locked') : tr('PC utilisable', 'PC usable')}</div>
           </CardContent>
         </Card>
       </div>

@@ -101,17 +101,17 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
           <div className="flex flex-wrap items-center gap-2">
             <LiveStatus live={o.live} serverNow={o.serverNow} />
             {live.state === 'counting' && live.exe && (
-              <span className="flex items-center gap-1.5 text-muted-foreground"><AppIcon exe={live.exe} />{live.exe}{since ? ` · depuis ${hhmm(since)}` : ''}</span>
+              <span className="flex items-center gap-1.5 text-muted-foreground"><AppIcon exe={live.exe} />{live.exe}{since ? tr(` · depuis ${hhmm(since)}`, ` · since ${hhmm(since)}`) : ''}</span>
             )}
           </div>
         </CardHeader>
       </Card>
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile icon={Timer} title={tr('Aujourd\'hui', 'Today')} value={fmtDuration(total, secs)} hint={avg > 0 ? `moyenne : ${fmtDuration(avg)}` : undefined} />
-        <Tile icon={Hourglass} title={tightest ? `Reste · ${label(tightest.category)}` : 'Reste'} value={tightest ? fmtClock(tightestLeft) : tr('Illimité', 'Unlimited')} tone={tightest && tightestLeft === 0 ? 'hot' : undefined}
+        <Tile icon={Hourglass} title={tightest ? tr(`Reste · ${label(tightest.category)}`, `Left · ${label(tightest.category)}`) : tr('Reste', 'Left')} value={tightest ? fmtClock(tightestLeft) : tr('Illimité', 'Unlimited')} tone={tightest && tightestLeft === 0 ? 'hot' : undefined}
           hint={tightest ? tr('catégorie la plus serrée', 'tightest category') : tr('aucune limite définie', 'no limit set')} />
         <Tile icon={isNight ? Sunrise : BedDouble} title={isNight ? 'Nuit en cours' : tr('Coucher dans', 'Bedtime in')} value={bedValue} hint={bedHint} />
-        <Tile icon={LayoutGrid} title={tr('Applications', 'Applications')} value={String(o.apps.length)} hint={o.apps[0] ? `1re : ${o.apps[0].exe}` : undefined} />
+        <Tile icon={LayoutGrid} title={tr('Applications', 'Applications')} value={String(o.apps.length)} hint={o.apps[0] ? tr(`1re : ${o.apps[0].exe}`, `1st: ${o.apps[0].exe}`) : undefined} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -135,7 +135,7 @@ export default function OverviewPage({ o, secs, receivedAt, pending, onChange }:
                     </span>
                     <span className="tabular-nums text-muted-foreground">
                       {c.limitMin > 0
-                        ? <>{fmtClock(used(c))} / {fmtClock(cap)} · <span className={pct >= 100 ? 'font-medium text-hot' : 'text-foreground'}>reste {fmtClock(left)}</span></>
+                        ? <>{fmtClock(used(c))} / {fmtClock(cap)} · <span className={pct >= 100 ? 'font-medium text-hot' : 'text-foreground'}>{tr(`reste ${fmtClock(left)}`, `${fmtClock(left)} left`)}</span></>
                         : fmtDuration(used(c), secs)}
                     </span>
                   </div>

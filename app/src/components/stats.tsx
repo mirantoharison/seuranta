@@ -168,7 +168,7 @@ function quotaNote(detail?: string) {
 export function eventText(e: ActivityEvent) {
   const c = label(e.category)
   switch (e.kind) {
-    case 'app': return <><strong>{e.detail}</strong> au premier plan{c && <> · {c}</>}</>
+    case 'app': return <><strong>{e.detail}</strong> {tr('au premier plan', 'in the foreground')}{c && <> · {c}</>}</>
     case 'folder': return <>{tr('Dossier ouvert :', 'Folder opened:')}{' '}<strong>{e.detail}</strong></>
     case 'warn': { const q = quotaNote(e.detail); return <>Avertissement : {q.main ? tr(`plus que ${q.main} min`, `only ${q.main} min left`) : tr('bientôt la limite', 'limit soon')} de {q.exe ? <strong>{q.exe}.exe</strong> : c}{q.note}</> }
     case 'block': { const q = quotaNote(e.detail); return q.exe ? <><strong>{q.exe}.exe</strong> {tr(`bloqué : quota de l’application atteint${q.note}`, `blocked: application quota reached${q.note}`)}</> : <>{tr(`${c} bloqué : limite atteinte${q.note}`, `${c} blocked: limit reached${q.note}`)}</> }

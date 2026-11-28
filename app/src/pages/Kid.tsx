@@ -250,10 +250,10 @@ export default function Kid({ onReset }: { onReset: () => void }) {
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile icon={Timer} title={tr('Aujourd\'hui', 'Today')} value={fmtDuration(total, secs)} hint={avg > 0 ? `d'habitude : ${fmtDuration(avg)}` : undefined} />
-        <Tile icon={Hourglass} title={closest ? `Reste · ${label(closest.category)}` : 'Reste'} value={closest ? fmtClock(closestLeft) : tr('Illimité', 'Unlimited')} tone={closest && closestLeft === 0 ? 'hot' : undefined}
+        <Tile icon={Hourglass} title={closest ? tr(`Reste · ${label(closest.category)}`, `Left · ${label(closest.category)}`) : tr('Reste', 'Left')} value={closest ? fmtClock(closestLeft) : tr('Illimité', 'Unlimited')} tone={closest && closestLeft === 0 ? 'hot' : undefined}
           hint={closest ? tr('là où c’est le plus serré', 'where it is tightest') : tr('aucune limite', 'no limit')} />
         <Tile icon={isNight ? Sunrise : BedDouble} title={isNight ? 'Nuit en cours' : tr('Coucher dans', 'Bedtime in')} value={bedValue} hint={bedHint} />
-        <Tile icon={LayoutGrid} title={tr('Applications', 'Applications')} value={String((me.data.apps ?? []).length)} hint={pendingCount ? `${pendingCount} demande en attente` : undefined} />
+        <Tile icon={LayoutGrid} title={tr('Applications', 'Applications')} value={String((me.data.apps ?? []).length)} hint={pendingCount ? tr(`${pendingCount} demande en attente`, `${pendingCount} pending request`) : undefined} />
       </div>
 
       <Card>
@@ -276,7 +276,7 @@ export default function Kid({ onReset }: { onReset: () => void }) {
                     </span>
                     <span className="tabular-nums text-muted-foreground">
                       {c.limitMin > 0
-                        ? `${fmtClock(used(c))} / ${fmtClock(cap)} · reste ${fmtClock(left)}`
+                        ? tr(`${fmtClock(used(c))} / ${fmtClock(cap)} · reste ${fmtClock(left)}`, `${fmtClock(used(c))} / ${fmtClock(cap)} · ${fmtClock(left)} left`)
                         : fmtDuration(used(c), secs)}
                     </span>
                   </div>

@@ -51,8 +51,8 @@ function readPage(): PageId {
 function agentCell(o: Overview | null) {
   const st = o?.live?.state
   if (!st || st === 'unknown') return { dot: 'bg-muted-foreground', text: tr('Agent : aucune mesure', 'Agent: no sample') }
-  if (st === 'offline') return { dot: 'bg-hot', text: 'Agent hors-ligne' }
-  if (st === 'counting') return { dot: 'bg-ok', text: 'Agent connecté · décompte en cours' }
+  if (st === 'offline') return { dot: 'bg-hot', text: tr('Agent hors-ligne', 'Agent offline') }
+  if (st === 'counting') return { dot: 'bg-ok', text: tr('Agent connecté · décompte en cours', 'Agent connected · counting') }
   return { dot: 'bg-warn', text: tr('Agent connecté · en pause', 'Agent connected · paused') }
 }
 
@@ -132,7 +132,7 @@ export default function Dashboard({ onLogout }: { onLogout: () => void }) {
       status={
         <>
           <StatusCell><span className={`size-2 ${agent.dot}`} aria-hidden />{agent.text}</StatusCell>
-          {overview.updatedAt && <StatusCell>{overview.stale ? tr('Données en cache · ', 'Cached data ·') : ''}Mis à jour à {overview.updatedAt.toLocaleTimeString(locale())}</StatusCell>}
+          {overview.updatedAt && <StatusCell>{overview.stale ? tr('Données en cache · ', 'Cached data ·') : ''}{tr('Mis à jour à ', 'Updated at ')}{overview.updatedAt.toLocaleTimeString(locale())}</StatusCell>}
           <StatusCell className="ml-auto">
             <RefreshSelect value={refreshMs} onChange={setRefreshMs} />
           </StatusCell>
