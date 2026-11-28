@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Protection contre le contournement : l'enfant ne doit pas pouvoir « disparaître » sans que le parent le sache.

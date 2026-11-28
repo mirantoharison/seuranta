@@ -5,8 +5,8 @@ import (
 	"slices"
 	"time"
 
-	"monitor/internal/classify"
-	"monitor/internal/store"
+	"seuranta/internal/classify"
+	"seuranta/internal/store"
 )
 
 // Mode concentration : pendant la plage, seules les applications scolaires (et les toujours-autorisées) restent

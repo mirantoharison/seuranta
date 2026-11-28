@@ -1,4 +1,4 @@
-# Fait confiance au certificat HTTPS auto-signe du serveur Monitor (pour l'app, sur ce PC).
+# Fait confiance au certificat HTTPS auto-signe du serveur Seuranta (pour l'app, sur ce PC).
 #
 #   .\trust-cert.ps1 -Server https://192.168.1.10:8731 -Fingerprint <empreinte affichee par le serveur>
 #
@@ -19,7 +19,7 @@ try {
     if ($want -notmatch '^[0-9a-f]{64}$') { Write-Host 'Empreinte invalide : 64 caracteres hexadecimaux attendus.' -ForegroundColor Red; exit 1 }
 
     # Telechargement SANS verifier le certificat (c'est justement lui qu'on recupere) ; la verification est l'empreinte.
-    $tmp = Join-Path $env:TEMP ('monitor-' + [guid]::NewGuid().ToString('N') + '.crt')
+    $tmp = Join-Path $env:TEMP ('seuranta-' + [guid]::NewGuid().ToString('N') + '.crt')
     try {
         $handler = New-Object System.Net.Http.HttpClientHandler
         $handler.ServerCertificateCustomValidationCallback = { $true }
@@ -41,7 +41,7 @@ try {
     }
     Import-Certificate -FilePath $tmp -CertStoreLocation Cert:\CurrentUser\Root | Out-Null
     Remove-Item $tmp -Force -ErrorAction SilentlyContinue
-    Write-Host "Certificat approuve pour cet utilisateur ($($cert.Subject)). Relancer l'app Monitor."
+    Write-Host "Certificat approuve pour cet utilisateur ($($cert.Subject)). Relancer l'app Seuranta."
     exit 0
 }
 catch {

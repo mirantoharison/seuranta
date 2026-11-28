@@ -7,7 +7,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Plusieurs parents : chaque compte a son code ; le journal des modifications dit QUI a fait QUOI.

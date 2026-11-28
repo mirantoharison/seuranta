@@ -3,7 +3,7 @@ package api
 import (
 	"net/http"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Quota partagé (cf. store/shared.go) : un budget commun à plusieurs catégories. Appliqué dans stats() : chaque

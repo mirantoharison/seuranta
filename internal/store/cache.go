@@ -16,7 +16,7 @@ import (
 //
 // IMPORTANT : le serveur est le seul écrivain de la base (une instance, une connexion). C'est ce
 // qui rend le cache exact. Deux serveurs sur la même base, ou une modification externe de
-// monitor.db pendant l'exécution, le rendraient périmé : redémarrer le serveur le recharge.
+// seuranta.db pendant l'exécution, le rendraient périmé : redémarrer le serveur le recharge.
 
 // retentionDays : jours d'usage gardés en mémoire (au-delà, rechargés à la demande depuis SQLite).
 const retentionDays = 14

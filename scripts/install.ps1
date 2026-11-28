@@ -1,4 +1,4 @@
-# Installe (ou retire) le serveur ou l'agent Monitor.
+# Installe (ou retire) le serveur ou l'agent Seuranta.
 #
 #   Serveur (le PC des parents, administrateur requis - il se relance tout seul en administrateur) :
 #     .\install.ps1 -Role Server                 # ecoute sur 127.0.0.1:8731
@@ -29,9 +29,9 @@ param(
     [switch]$Purge
 )
 $ErrorActionPreference = 'Stop'
-$TaskName = 'MonitorServer'
+$TaskName = 'SeurantaServer'
 $Port = 8731
-$RuleName = 'Monitor serveur (TCP 8731)'
+$RuleName = 'Seuranta serveur (TCP 8731)'
 
 function Test-Admin {
     ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
@@ -60,29 +60,29 @@ try {
             $p = Start-Process powershell -Verb RunAs -ArgumentList $argList -Wait -PassThru
             exit $p.ExitCode
         }
-        if (-not $Dir) { $Dir = Join-Path $env:ProgramData 'Monitor' }
+        if (-not $Dir) { $Dir = Join-Path $env:ProgramData 'Seuranta' }
 
         if ($Uninstall) {
             if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
                 Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
                 Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
             }
-            Get-Process monitor-server -ErrorAction SilentlyContinue | Stop-Process -Force
+            Get-Process seuranta-server -ErrorAction SilentlyContinue | Stop-Process -Force
             Get-NetFirewallRule -DisplayName $RuleName -ErrorAction SilentlyContinue | Remove-NetFirewallRule
             Start-Sleep -Milliseconds 500
-            Remove-Item (Join-Path $Dir 'monitor-server.exe') -Force -ErrorAction SilentlyContinue
+            Remove-Item (Join-Path $Dir 'seuranta-server.exe') -Force -ErrorAction SilentlyContinue
             if ($Purge) { Remove-Item $Dir -Recurse -Force -ErrorAction SilentlyContinue; Write-Host 'Base et sauvegardes supprimees.' }
             else { Write-Host "Serveur retire. La base reste dans $Dir (utiliser -Purge pour la supprimer)." }
             exit 0
         }
 
-        $src = Find-Binary 'monitor-server.exe'
+        $src = Find-Binary 'seuranta-server.exe'
         New-Item -ItemType Directory -Path $Dir -Force | Out-Null
         # Mise a jour : on arrete l'ancienne version avant de remplacer son fichier (Windows verrouille un exe en cours).
         if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue }
-        Get-Process monitor-server -ErrorAction SilentlyContinue | Stop-Process -Force
+        Get-Process seuranta-server -ErrorAction SilentlyContinue | Stop-Process -Force
         Start-Sleep -Milliseconds 500
-        $exe = Join-Path $Dir 'monitor-server.exe'
+        $exe = Join-Path $Dir 'seuranta-server.exe'
         Copy-Item $src $exe -Force
 
         $addr = if ($Lan) { "0.0.0.0:$Port" } else { "127.0.0.1:$Port" }
@@ -120,12 +120,12 @@ try {
     # ---- Agent ----
     # Mode simple : dans la session de l'enfant, demarrage a l'ouverture de session, sans droits administrateur.
     # Mode -Protected (administrateur) : l'enfant ne peut ni supprimer ni modifier l'agent.
-    #   - fichiers dans %ProgramData%\Monitor\agent, en lecture seule pour les comptes standard (seul agent.log est inscriptible)
-    #   - tache planifiee " MonitorAgent " creee par l'administrateur : lancee a chaque ouverture de session ET toutes les
+    #   - fichiers dans %ProgramData%\Seuranta\agent, en lecture seule pour les comptes standard (seul agent.log est inscriptible)
+    #   - tache planifiee " SeurantaAgent " creee par l'administrateur : lancee a chaque ouverture de session ET toutes les
     #     minutes (si l'enfant ferme l'agent, il revient en moins d'une minute ; le parent voit " agent hors-ligne " au journal)
     #   - -ChildUser : ne s'applique qu'a ce compte Windows (sinon, a tous les comptes standard du PC)
-    $AgentTask = 'MonitorAgent'
-    $GuardTask = 'MonitorNetGuard'   # assistant SYSTEM : pause d'internet (pare-feu), cf. cmd/agent/netpause_windows.go
+    $AgentTask = 'SeurantaAgent'
+    $GuardTask = 'SeurantaNetGuard'   # assistant SYSTEM : pause d'internet (pare-feu), cf. cmd/agent/netpause_windows.go
     if ($Protected -and -not (Test-Admin)) {
         # Relance en administrateur avec les memes parametres.
         $argList = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`"", '-Role', 'Agent', '-Protected')
@@ -138,8 +138,8 @@ try {
         $p = Start-Process powershell -Verb RunAs -ArgumentList $argList -Wait -PassThru
         exit $p.ExitCode
     }
-    if (-not $Dir) { $Dir = if ($Protected) { Join-Path $env:ProgramData 'Monitor\agent' } else { Join-Path $env:LOCALAPPDATA 'Monitor' } }
-    $exe = Join-Path $Dir 'monitor-agent.exe'
+    if (-not $Dir) { $Dir = if ($Protected) { Join-Path $env:ProgramData 'Seuranta\agent' } else { Join-Path $env:LOCALAPPDATA 'Seuranta' } }
+    $exe = Join-Path $Dir 'seuranta-agent.exe'
 
     if ($Uninstall) {
         foreach ($t in @($AgentTask, $GuardTask)) {
@@ -150,11 +150,11 @@ try {
         }
         if ($Protected) {
             # Retire aussi les regles de pause d'internet laissees par un arret brutal.
-            & netsh advfirewall firewall delete rule name=MonitorNetPause4 2>$null | Out-Null
-            & netsh advfirewall firewall delete rule name=MonitorNetPause6 2>$null | Out-Null
+            & netsh advfirewall firewall delete rule name=SeurantaNetPause4 2>$null | Out-Null
+            & netsh advfirewall firewall delete rule name=SeurantaNetPause6 2>$null | Out-Null
         }
         if ((Test-Path $exe) -and -not $Protected) { & $exe -uninstall }
-        Get-Process monitor-agent -ErrorAction SilentlyContinue | Stop-Process -Force
+        Get-Process seuranta-agent -ErrorAction SilentlyContinue | Stop-Process -Force
         Start-Sleep -Milliseconds 500
         Remove-Item $Dir -Recurse -Force -ErrorAction SilentlyContinue
         Write-Host 'Agent retire.'
@@ -167,9 +167,9 @@ try {
     if ($ChildUser -and -not (Get-LocalUser -Name $ChildUser -ErrorAction SilentlyContinue)) {
         Write-Host "Compte Windows introuvable : $ChildUser (le creer avec create-child-account.ps1)." -ForegroundColor Red; exit 1
     }
-    $src = Find-Binary 'monitor-agent.exe'
+    $src = Find-Binary 'seuranta-agent.exe'
     foreach ($t in @($AgentTask, $GuardTask)) { if (Get-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue) { Stop-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue } }
-    Get-Process monitor-agent -ErrorAction SilentlyContinue | Stop-Process -Force
+    Get-Process seuranta-agent -ErrorAction SilentlyContinue | Stop-Process -Force
     Start-Sleep -Milliseconds 500
     New-Item -ItemType Directory -Path $Dir -Force | Out-Null
     Copy-Item $src $exe -Force

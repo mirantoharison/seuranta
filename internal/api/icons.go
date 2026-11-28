@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Icônes d'applications. L'agent les extrait des exécutables du PC de l'enfant et les dépose une

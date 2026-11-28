@@ -9,10 +9,10 @@ import (
 	"time"
 )
 
-const backupPrefix = "monitor-"
+const backupPrefix = "seuranta-"
 const backupSuffix = ".db"
 
-// Backup écrit une copie cohérente de la base dans dir (monitor-AAAA-MM-JJ.db) et ne garde que les `keep` plus récentes.
+// Backup écrit une copie cohérente de la base dans dir (seuranta-AAAA-MM-JJ.db) et ne garde que les `keep` plus récentes.
 // IMPORTANT : `VACUUM INTO` est sûr à chaud (lecture transactionnelle) ; copier le fichier .db pendant que le serveur
 // écrit pourrait donner une copie incohérente (journal WAL non fusionné). Une sauvegarde du jour déjà présente est remplacée.
 func (s *Store) Backup(dir string, keep int) (string, error) {

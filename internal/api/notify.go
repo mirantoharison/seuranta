@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Notifications push vers les parents (ntfy, Telegram ou webhook JSON générique).
@@ -165,7 +165,7 @@ func (s *Server) onEvent(childID int64, ev store.Event) {
 		s.nt.last[k] = time.Now()
 		s.nt.mu.Unlock()
 	}
-	name := "Monitor"
+	name := "Seuranta"
 	if c, err := s.st.Child(childID); err == nil {
 		name = c.Name
 	}
@@ -287,11 +287,11 @@ func (s *Server) testNotify(w http.ResponseWriter, r *http.Request) {
 		fail(w, 400, "réglage incomplet")
 		return
 	}
-	title, body := "Monitor", "Notification d'essai : tout fonctionne."
+	title, body := "Seuranta", "Notification d'essai : tout fonctionne."
 	if cfg.Lang == "en" {
 		body = "Test notification: everything works."
 	}
-	if err := s.pushNotification(cfg, title, body, "test", "Monitor"); err != nil {
+	if err := s.pushNotification(cfg, title, body, "test", "Seuranta"); err != nil {
 		fail(w, 502, errKind(err))
 		return
 	}

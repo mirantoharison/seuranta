@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"time"
 
-	"monitor/internal/classify"
-	"monitor/internal/store"
+	"seuranta/internal/classify"
+	"seuranta/internal/store"
 )
 
 // Bilan hebdomadaire : la semaine (lundi → dimanche) vue d'ensemble, comparée à la précédente.

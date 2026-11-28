@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"monitor/internal/classify"
-	"monitor/internal/store"
+	"seuranta/internal/classify"
+	"seuranta/internal/store"
 )
 
 // Tableau de bord famille : tous les enfants d'un coup d'œil (état, temps du jour, demandes en attente, signaux des

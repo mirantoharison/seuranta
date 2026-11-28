@@ -38,8 +38,8 @@ var exeCategory = map[string]string{
 	// Système : jamais comptabilisé, jamais bloqué
 	"explorer": System, "searchhost": System, "shellexperiencehost": System, "lockapp": System,
 	"startmenuexperiencehost": System, "taskmgr": System, "applicationframehost": System,
-	"textinputhost": System, "systemsettings": System, "monitor-agent": System, "monitor": System,
-	"monitor-app": System, "screenclippinghost": System, "logonui": System,
+	"textinputhost": System, "systemsettings": System, "seuranta-agent": System, "seuranta": System,
+	"seuranta-app": System, "screenclippinghost": System, "logonui": System,
 }
 
 var browsers = map[string]bool{

@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Horaires de nuit : un jeu d'horaires pour la semaine, un autre (facultatif) pour le week-end.

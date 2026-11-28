@@ -16,8 +16,8 @@ import (
 	"syscall"
 	"time"
 
-	"monitor/internal/api"
-	"monitor/internal/store"
+	"seuranta/internal/api"
+	"seuranta/internal/store"
 )
 
 // stopCh : fermé par le gestionnaire de services Windows pour demander l'arrêt propre (équivalent de SIGTERM).
@@ -49,7 +49,13 @@ func run() int {
 		return 1
 	}
 	addr := flag.String("addr", "127.0.0.1:8731", "adresse d'écoute (0.0.0.0:8731 pour exposer au réseau local)")
-	dbPath := flag.String("db", filepath.Join(filepath.Dir(exe), "monitor.db"), "chemin de la base SQLite")
+	// IMPORTANT : avant le renommage en Seuranta, la base s'appelait monitor.db. Sans ce repli, une installation
+	// existante démarrerait sur une base vide (données et jetons « perdus »). Une nouvelle installation prend seuranta.db.
+	defaultDB := filepath.Join(filepath.Dir(exe), "seuranta.db")
+	if legacyDB := filepath.Join(filepath.Dir(exe), "monitor.db"); fileExists(legacyDB) && !fileExists(defaultDB) {
+		defaultDB = legacyDB
+	}
+	dbPath := flag.String("db", defaultDB, "chemin de la base SQLite")
 	useTLS := flag.Bool("tls", false, "servir en HTTPS (certificat auto-signé créé dans tls/ à côté de la base)")
 	tlsCert := flag.String("tls-cert", "", "certificat HTTPS à utiliser (avec -tls-key) au lieu de l'auto-signé")
 	tlsKey := flag.String("tls-key", "", "clé privée du certificat fourni")
@@ -139,4 +145,10 @@ func serve(addrV, dbPathV string, useTLSV bool, tlsCertV, tlsKeyV, backupDirV st
 		log.Println("erreur serveur:", err)
 		return 4
 	}
+}
+
+// fileExists : vrai si path existe (fichier ou dossier) ; sert au repli sur l'ancienne base monitor.db.
+func fileExists(path string) bool {
+	_, err := os.Stat(path)
+	return err == nil
 }

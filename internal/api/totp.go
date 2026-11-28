@@ -17,12 +17,12 @@ import (
 	"strings"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 const (
 	totpPeriod = 30 // secondes par code
-	totpIssuer = "Monitor"
+	totpIssuer = "Seuranta"
 )
 
 var b32 = base32.StdEncoding.WithPadding(base32.NoPadding)

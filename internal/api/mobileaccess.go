@@ -13,7 +13,7 @@ import (
 // Accès mobile : le parent active ou coupe l'accès EN GÉNÉRAL et adresse par adresse (ex. couper les cartes réseau
 // virtuelles VirtualBox / WSL qui ne servent à rien), et voit lesquelles servent réellement.
 //
-// Ce qui est coupé : la page /m/ et les appels d'API que cette page envoie (en-tête X-Monitor-Client: mobile), reçus
+// Ce qui est coupé : la page /m/ et les appels d'API que cette page envoie (en-tête X-Seuranta-Client: mobile), reçus
 // par une adresse désactivée. IMPORTANT : l'API reste, comme pour l'app parent, protégée par le seul PIN ; ce réglage
 // retire un point d'entrée (page + session mobile), il ne remplace pas le PIN ni un pare-feu.
 
@@ -48,7 +48,7 @@ func (c MobileCfg) allows(host string) bool { return c.Enabled && !slices.Contai
 // ce qui passe par une adresse coupée.
 func (s *Server) mobileGuard(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		mobile := r.Header.Get("X-Monitor-Client") == "mobile"
+		mobile := r.Header.Get("X-Seuranta-Client") == "mobile"
 		if mobile || r.URL.Path == "/m" || strings.HasPrefix(r.URL.Path, "/m/") {
 			host := hostOnly(r.Host)
 			if !s.loadMobile().allows(host) {

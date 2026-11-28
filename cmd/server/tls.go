@@ -45,7 +45,7 @@ func ensureCert(dir string) (certPath, keyPath string, err error) {
 	host, _ := os.Hostname()
 	tpl := x509.Certificate{
 		SerialNumber: serial,
-		Subject:      pkix.Name{CommonName: "Monitor " + host},
+		Subject:      pkix.Name{CommonName: "Seuranta " + host},
 		NotBefore:    time.Now().Add(-time.Hour),
 		NotAfter:     time.Now().Add(certValidity),
 		KeyUsage:     x509.KeyUsageDigitalSignature,

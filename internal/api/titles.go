@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Titres vus par application (cf. store/titles.go). Même contenu pour le parent et pour l'enfant : transparence.

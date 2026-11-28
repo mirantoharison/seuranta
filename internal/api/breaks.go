@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Rappel de pause : après AfterMin minutes d'utilisation CONTINUE, l'enfant reçoit une alerte douce (« lève-toi

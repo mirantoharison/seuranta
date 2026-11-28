@@ -1,4 +1,4 @@
-module monitor
+module seuranta
 
 go 1.26.0
 

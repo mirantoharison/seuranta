@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"monitor/internal/classify"
-	"monitor/internal/store"
+	"seuranta/internal/classify"
+	"seuranta/internal/store"
 )
 
 // ---------- Fenêtres horaires par catégorie ----------

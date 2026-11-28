@@ -7,7 +7,7 @@ import (
 	"runtime"
 	"strings"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 func fileSize(p string) int64 {

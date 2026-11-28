@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"monitor/internal/classify"
-	"monitor/internal/store"
+	"seuranta/internal/classify"
+	"seuranta/internal/store"
 )
 
 // Règles « quand la limite est atteinte » : ce que le serveur décide d'imposer, et quand.

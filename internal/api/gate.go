@@ -15,7 +15,7 @@ import (
 	"github.com/go-webauthn/webauthn/webauthn"
 	"golang.org/x/crypto/bcrypt"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Écran d'accès : quand il est activé pour un enfant, le PC reste bloqué (écran plein écran posé par l'agent) tant que
@@ -543,7 +543,7 @@ func (s *Server) gatePasskeyFinish(w http.ResponseWriter, r *http.Request, c sto
 	writeJSON(w, 200, s.gateStatusAt(c, now))
 }
 
-// themeOf : le thème que l'enfant a choisi dans l'app Monitor de CE poste (« system » par défaut). L'écran d'accès tourne
+// themeOf : le thème que l'enfant a choisi dans l'app Seuranta de CE poste (« system » par défaut). L'écran d'accès tourne
 // dans un autre processus, sans accès au stockage de l'app : le thème passe par le serveur.
 func (s *Server) themeOf(childID int64) string {
 	t := "system"

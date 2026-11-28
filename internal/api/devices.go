@@ -4,7 +4,7 @@ import (
 	"net"
 	"net/http"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // deviceReport : l'agent annonce son poste (au démarrage puis toutes les 5 min). L'adresse IP est

@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Alertes de seuil et détection d'anomalies : le serveur écrit dans le journal d'activité (visible du parent) quand

@@ -3,8 +3,8 @@ package api
 import (
 	"net/http"
 
-	"monitor/internal/classify"
-	"monitor/internal/store"
+	"seuranta/internal/classify"
+	"seuranta/internal/store"
 )
 
 // classifyFor classe une application POUR UN ENFANT : le reclassement manuel du parent prime sur le classement

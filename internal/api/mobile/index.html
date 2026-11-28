@@ -7,7 +7,7 @@
 <link rel="manifest" href="/m/manifest.webmanifest">
 <link rel="icon" href="/m/icon.png">
 <link rel="apple-touch-icon" href="/m/icon.png">
-<title>Monitor — parents</title>
+<title>Seuranta — parents</title>
 <style>
 /* Mêmes jetons que l'app (app/src/index.css) : angles droits, accent rouge de l'icône, thème clair / sombre selon le téléphone. */
 :root{color-scheme:light dark;--radius:0px;--background:#f3f3f3;--foreground:#1a1a1a;--card:#fff;--primary:oklch(.585 .222 27.5);--primary-foreground:#fff;
@@ -62,7 +62,7 @@ input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 2px color-
 </head>
 <body>
 <div class="wrap">
-<header><img src="/m/icon.png" alt=""><h1>Monitor</h1>
+<header><img src="/m/icon.png" alt=""><h1>Seuranta</h1>
   <button class="btn icon ghost" id="refresh" aria-label="Refresh" hidden><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
   <button class="btn icon ghost" id="lang" aria-label="Language"><svg class="i" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg></button>
   <button class="btn icon ghost" id="out" aria-label="Sign out" hidden><svg class="i" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></button>
@@ -131,7 +131,7 @@ let titlesOpen = false
 let side = null // demandes + état invité / internet / concentration : rafraîchis moins souvent en mode Live
 
 async function api(path, method = 'GET', body) {
-  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', 'X-Monitor-Client': 'mobile', Authorization: 'Bearer ' + (token || '') }, body: body ? JSON.stringify(body) : undefined })
+  const r = await fetch(path, { method, headers: { 'Content-Type': 'application/json', 'X-Seuranta-Client': 'mobile', Authorization: 'Bearer ' + (token || '') }, body: body ? JSON.stringify(body) : undefined })
   // IMPORTANT : toute 401 (hors saisie du PIN) = session perdue. Les appels partent en parallèle : le premier vide le jeton,
   // les suivants arrivent sans jeton ; il faut donc tester la route, pas la présence du jeton, sinon une erreur s'affiche par-dessus la connexion.
   // Les sessions vivent en mémoire du serveur : un redémarrage du serveur suffit à les perdre.

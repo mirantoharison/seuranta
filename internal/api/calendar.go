@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Calendrier d'exceptions (cf. store/calendar.go) : l'écran parent les gère, l'enfant voit celles à venir.

@@ -3,7 +3,7 @@ package api
 import (
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Quotas par enfant, avec des quotas distincts le week-end si le parent l'a demandé.

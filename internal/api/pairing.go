@@ -20,7 +20,7 @@ import (
 	"github.com/go-webauthn/webauthn/protocol"
 	"github.com/go-webauthn/webauthn/webauthn"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 const (
@@ -28,7 +28,7 @@ const (
 	maxPairFails   = 5
 	pairLockout    = time.Minute
 	ceremonyTTL    = 5 * time.Minute
-	rpDisplayName  = "Monitor"
+	rpDisplayName  = "Seuranta"
 	userHandlePref = "kid:"
 )
 

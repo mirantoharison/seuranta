@@ -18,20 +18,20 @@ import (
 	"golang.org/x/sys/windows/svc/mgr"
 )
 
-// Service Windows « MonitorServer » : démarre avec Windows (démarrage automatique différé : réseau prêt), redémarre
+// Service Windows « SeurantaServer » : démarre avec Windows (démarrage automatique différé : réseau prêt), redémarre
 // seul après un plantage, s'arrête proprement à la demande du gestionnaire de services (même arrêt que SIGTERM).
 //
-// Géré par le serveur lui-même : `monitor-server.exe -svc install|uninstall|start|stop [-addr …] [-tls]`, en
+// Géré par le serveur lui-même : `seuranta-server.exe -svc install|uninstall|start|stop [-addr …] [-tls]`, en
 // administrateur. L'app parent relance cet exécutable avec l'élévation de Windows (UAC), c'est le vrai garde-fou.
 // Codes de sortie : 0 succès, 2 emplacement non sûr, 3 échec, 4 pas administrateur.
 //
-// IMPORTANT : le service tourne en SYSTEM et exécute CE fichier. On n'accepte donc que %ProgramData%\Monitor, qui n'est
+// IMPORTANT : le service tourne en SYSTEM et exécute CE fichier. On n'accepte donc que %ProgramData%\Seuranta, qui n'est
 // pas modifiable par un compte standard : un exécutable que l'enfant pourrait remplacer lui donnerait SYSTEM.
 
 const (
-	serviceName  = "MonitorServer"
-	taskName     = "MonitorServer" // ancienne installation par tâche planifiée (install.ps1) : retirée à l'installation du service
-	firewallRule = "Monitor serveur (TCP 8731)"
+	serviceName  = "SeurantaServer"
+	taskName     = "SeurantaServer" // ancienne installation par tâche planifiée (install.ps1) : retirée à l'installation du service
+	firewallRule = "Seuranta serveur (TCP 8731)"
 )
 
 type svcHandler struct{ run func() int }
@@ -95,7 +95,7 @@ func serviceCommand(action, exe, addr string, tls bool) int {
 		return 4
 	}
 	if action == "install" {
-		if !strings.EqualFold(filepath.Clean(filepath.Dir(exe)), filepath.Clean(filepath.Join(os.Getenv("ProgramData"), "Monitor"))) {
+		if !strings.EqualFold(filepath.Clean(filepath.Dir(exe)), filepath.Clean(filepath.Join(os.Getenv("ProgramData"), "Seuranta"))) {
 			return 2
 		}
 	}
@@ -137,7 +137,7 @@ func serviceCommand(action, exe, addr string, tls bool) int {
 			args = append(args, "-tls")
 		}
 		s, err := m.CreateService(serviceName, exe, mgr.Config{
-			DisplayName: "Monitor (serveur de contrôle parental)", Description: "Serveur Monitor : mesure, limites et API de l'app parent.",
+			DisplayName: "Seuranta (serveur de contrôle parental)", Description: "Serveur Seuranta : mesure, limites et API de l'app parent.",
 			StartType: mgr.StartAutomatic, DelayedAutoStart: true,
 		}, args...)
 		if err != nil {

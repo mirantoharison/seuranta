@@ -41,7 +41,7 @@ try {
     $b = [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR($pwd2))
     if ($a.Length -lt 6 -or $a -ne $b) { Write-Host 'Mots de passe differents ou trop courts (6 caracteres minimum).' -ForegroundColor Red; exit 1 }
 
-    New-LocalUser -Name $Name -Password $pwd1 -FullName $Name -Description 'Compte enfant (standard) - Monitor' -PasswordNeverExpires -UserMayNotChangePassword | Out-Null
+    New-LocalUser -Name $Name -Password $pwd1 -FullName $Name -Description 'Compte enfant (standard) - Seuranta' -PasswordNeverExpires -UserMayNotChangePassword | Out-Null
     # Groupe Utilisateurs par son SID (S-1-5-32-545) : le nom depend de la langue de Windows.
     Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $Name
     # Garde-fou : ce compte ne doit jamais etre administrateur.

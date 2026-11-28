@@ -5,12 +5,12 @@ import (
 	"strconv"
 	"time"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Alertes à l'enfant (avertissement, temps écoulé, heure de dormir).
 //
-// Avant : une fenêtre système Windows, posée par l'agent. Maintenant : l'écran enfant (l'app Monitor) l'affiche dans une
+// Avant : une fenêtre système Windows, posée par l'agent. Maintenant : l'écran enfant (l'app Seuranta) l'affiche dans une
 // fenêtre de son style. Le serveur sert d'intermédiaire : il garde la dernière alerte de chaque enfant, l'écran enfant
 // la lit et l'« accuse », et l'agent ne montre la fenêtre système QUE si personne ne l'a accusée sous quelques secondes
 // (app fermée, pas connectée, réduite…). Une alerte n'est donc jamais perdue.

@@ -15,8 +15,8 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"monitor/internal/classify"
-	"monitor/internal/store"
+	"seuranta/internal/classify"
+	"seuranta/internal/store"
 )
 
 const (
@@ -679,7 +679,7 @@ type heartbeatResp struct {
 	// AlertID : numéro de l'alerte à montrer à l'enfant (0 = rien de nouveau). L'agent n'affiche sa fenêtre système
 	// que si l'écran enfant ne l'a pas prise en charge (cf. alerts.go).
 	AlertID int64 `json:"alertId,omitempty"`
-	// NetPause : l'agent coupe l'accès à internet de ce PC (hors serveur Monitor) jusqu'à NetUntil (secondes Unix).
+	// NetPause : l'agent coupe l'accès à internet de ce PC (hors serveur Seuranta) jusqu'à NetUntil (secondes Unix).
 	NetPause bool  `json:"netPause,omitempty"`
 	NetUntil int64 `json:"netUntil,omitempty"`
 }

@@ -1,7 +1,7 @@
 package api
 
 import (
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // Contexte de quota joint aux demandes de temps en attente : le parent décide en connaissant le quota réel

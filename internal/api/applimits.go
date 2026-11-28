@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"sort"
 
-	"monitor/internal/store"
+	"seuranta/internal/store"
 )
 
 // appLimitRow : un quota d'application avec ce qui a déjà été consommé aujourd'hui (même vue pour le parent et l'enfant).
