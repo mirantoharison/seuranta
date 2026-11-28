@@ -1,6 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ThemeProvider } from 'next-themes'
+// Police manuscrite embarquée (fichiers woff2 dans le bundle) : le logo reste manuscrit hors ligne.
+import '@fontsource/caveat/latin-700.css'
+import '@fontsource/caveat/latin-ext-700.css'
 import './index.css'
 import App from './App.tsx'
 
