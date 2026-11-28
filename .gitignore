@@ -1,0 +1,19 @@
+# Binaires et paquets produits par le build (scripts\build.ps1, go build)
+/bin/
+/dist/
+
+# Données locales : base SQLite, sauvegardes, certificats générés au premier démarrage
+*.db
+*.db-wal
+*.db-shm
+/backups/
+/tls/
+
+# Réglages locaux de l'outil de développement
+/.claude/
+
+# Application (Vite + Tauri)
+node_modules/
+/app/dist/
+/app/src-tauri/target/
+/app/src-tauri/gen/
