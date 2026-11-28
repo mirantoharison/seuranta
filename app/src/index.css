@@ -1,0 +1,197 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-heading: var(--font-sans);
+    --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    --color-sidebar-ring: var(--sidebar-ring);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar: var(--sidebar);
+    --color-chart-5: var(--chart-5);
+    --color-chart-4: var(--chart-4);
+    --color-chart-3: var(--chart-3);
+    --color-chart-2: var(--chart-2);
+    --color-chart-1: var(--chart-1);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-brand: var(--brand);
+    --color-ok: var(--ok);
+    --color-warn: var(--warn);
+    --color-hot: var(--hot);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --radius: 0px; /* IMPORTANT : style app Windows = angles droits ; tous les rounded-* dérivent de ce token */
+    --background: #f3f3f3;
+    --foreground: #1a1a1a;
+    --card: #ffffff;
+    --card-foreground: #1a1a1a;
+    --popover: #fbfbfb;
+    --popover-foreground: #1a1a1a;
+    --primary: oklch(0.585 0.222 27.5);
+    --primary-foreground: #ffffff;
+    --secondary: #f9f9f9;
+    --secondary-foreground: #1a1a1a;
+    --muted: #ececec;
+    --muted-foreground: #616161;
+    --accent: #e5e5e5;
+    --accent-foreground: #1a1a1a;
+    --destructive: #c42b1c;
+    --border: #e0e0e0;
+    --input: #c8c8c8;
+    --ring: oklch(0.585 0.222 27.5);
+    --chart-1: oklch(0.585 0.222 27.5); --chart-2: oklch(0.585 0.222 27.5); --chart-3: oklch(0.585 0.222 27.5); --chart-4: oklch(0.585 0.222 27.5); --chart-5: oklch(0.585 0.222 27.5);
+    --sidebar: #f3f3f3;
+    --sidebar-foreground: #1a1a1a;
+    --sidebar-primary: oklch(0.585 0.222 27.5);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #e5e5e5;
+    --sidebar-accent-foreground: #1a1a1a;
+    --sidebar-border: #e0e0e0;
+    --sidebar-ring: oklch(0.585 0.222 27.5);
+    --brand: oklch(0.585 0.222 27.5); /* accent rouge (celui de l'icône), aussi utilisé comme primary */
+    --ok: oklch(0.627 0.17 149);
+    --warn: oklch(0.72 0.18 55);
+    --hot: oklch(0.5 0.21 25);
+    /* Catégories : palette de l'icône (rouge, rose, rouge sombre, gris, noir, rose pâle) ; le rouge reste l'accent de l'app. */
+    --cat-games: oklch(0.6 0.22 27);   /* rouge */
+    --cat-social: oklch(0.75 0.13 8);   /* rose */
+    --cat-video: oklch(0.42 0.14 25);  /* rouge sombre */
+    --cat-web: oklch(0.62 0.01 20);    /* gris */
+    --cat-school: oklch(0.25 0.01 20);  /* noir (presque) */
+    --cat-other: oklch(0.9 0.03 15);    /* rose pâle */
+}
+
+.dark {
+    --background: #202020;
+    --foreground: #ffffff;
+    --card: #2b2b2b;
+    --card-foreground: #ffffff;
+    --popover: #2c2c2c;
+    --popover-foreground: #ffffff;
+    --primary: oklch(0.65 0.21 27);
+    --primary-foreground: #ffffff;
+    --secondary: #323232;
+    --secondary-foreground: #ffffff;
+    --muted: #2d2d2d;
+    --muted-foreground: #a0a0a0;
+    --accent: #3a3a3a;
+    --accent-foreground: #ffffff;
+    --destructive: #ff99a4;
+    --border: #3d3d3d;
+    --input: #5a5a5a;
+    --ring: oklch(0.65 0.21 27);
+    --chart-1: oklch(0.65 0.21 27); --chart-2: oklch(0.65 0.21 27); --chart-3: oklch(0.65 0.21 27); --chart-4: oklch(0.65 0.21 27); --chart-5: oklch(0.65 0.21 27);
+    --sidebar: #202020;
+    --sidebar-foreground: #ffffff;
+    --sidebar-primary: oklch(0.65 0.21 27);
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #3a3a3a;
+    --sidebar-accent-foreground: #ffffff;
+    --sidebar-border: #3d3d3d;
+    --sidebar-ring: oklch(0.65 0.21 27);
+    --brand: oklch(0.65 0.21 27);
+    --ok: oklch(0.75 0.17 150);
+    --warn: oklch(0.76 0.17 55);
+    --hot: oklch(0.72 0.2 22);
+    --cat-games: oklch(0.66 0.21 27);
+    --cat-social: oklch(0.78 0.12 8);
+    --cat-video: oklch(0.5 0.14 25);
+    --cat-web: oklch(0.68 0.01 20);
+    --cat-school: oklch(0.96 0.005 20); /* le noir devient blanc : invisible sur fond sombre sinon */
+    --cat-other: oklch(0.4 0.02 20);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground text-xs;
+    }
+  html {
+    @apply font-sans;
+    }
+}
+/* Fond des écrans de connexion (AuthLayout) : les bulles arrivent l'une après l'autre, dérivent un peu, les chaudes
+   pulsent comme un message qui vient d'arriver, et les points de « en train d'écrire » rebondissent.
+   Tout s'arrête si le système demande de réduire les animations. */
+@keyframes bubble-enter { from { opacity: 0; transform: translateY(14px) scale(0.9); } }
+@keyframes bubble-drift { 0%, 100% { transform: translateY(0) rotate(-0.5deg); } 50% { transform: translateY(-10px) rotate(0.5deg); } }
+@keyframes bubble-arrive { 0%, 84%, 100% { transform: scale(1); } 90% { transform: scale(1.06); } 95% { transform: scale(0.99); } }
+@keyframes bubble-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.45; } 30% { transform: translateY(-4px); opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .bubble-enter { animation: bubble-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s) both; }
+  .bubble-drift { animation: bubble-drift var(--drift-duration, 9s) ease-in-out var(--drift-delay, 0s) infinite; }
+  .bubble-arrive { animation: bubble-arrive calc(var(--drift-duration, 9s) * 0.9) ease-out var(--drift-delay, 0s) infinite; }
+  .bubble-dot { animation: bubble-dot 1.2s ease-in-out infinite; }
+}
+
+/* Écran d'accès (pages/GateScreen.tsx) : même vocabulaire que l'accueil de Haika — des arrivées en cascade, des halos qui
+   dérivent, une respiration douce — dans un esprit « application de suivi ». Des mouvements lents, jamais agressifs.
+   IMPORTANT : pas coupés par `prefers-reduced-motion` : ce poste affiche un écran d'accès voulu animé (comme les bulles de Haika). */
+@keyframes gate-enter { from { opacity: 0; transform: translateY(12px) scale(0.98); } }
+.gate-enter { animation: gate-enter 0.7s cubic-bezier(0.22, 1, 0.36, 1) var(--enter-delay, 0s) both; }
+@keyframes gate-drift { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(var(--drift-x, 24px), var(--drift-y, -18px)) scale(1.06); } }
+.gate-drift { animation: gate-drift var(--drift-duration, 14s) ease-in-out var(--drift-delay, 0s) infinite; }
+@keyframes gate-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.gate-breathe { animation: gate-breathe 4s ease-in-out infinite; }
+@keyframes gate-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.gate-bob { animation: gate-bob 6s ease-in-out infinite; }
+@keyframes gate-ok { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+.gate-ok { animation: gate-ok 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Illustrations de l'écran d'accès (components/GateIllustrations.tsx) : aiguille qui tourne, plante qui se balance, étoiles
+   qui scintillent, barres qui poussent, courbe qui se trace, bulle de notification qui surgit. Origines en coordonnées du viewBox. */
+@keyframes gate-spin { to { transform: rotate(360deg); } }
+@keyframes gate-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes gate-twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.7); } 50% { opacity: 1; transform: scale(1.2); } }
+@keyframes gate-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+@keyframes gate-grow { 0%, 12% { transform: scaleY(0.08); } 40%, 100% { transform: scaleY(1); } }
+@keyframes gate-draw { 0% { stroke-dashoffset: 420; } 55%, 100% { stroke-dashoffset: 0; } }
+@keyframes gate-fill { 0% { stroke-dasharray: 0 100; } 55%, 100% { stroke-dasharray: var(--fill, 65) 100; } }
+@keyframes gate-popbubble { 0%, 8% { opacity: 0; transform: translateY(8px) scale(0.85); } 18%, 70% { opacity: 1; transform: translateY(0) scale(1); } 85%, 100% { opacity: 0; transform: translateY(-4px) scale(0.95); } }
+.gate-spin { animation: gate-spin 10s linear infinite; }
+.gate-sway { animation: gate-sway 3.4s ease-in-out infinite; }
+.gate-twinkle { animation: gate-twinkle 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.gate-pulse { animation: gate-pulse 2s ease-in-out infinite; }
+.gate-bar { animation: gate-grow 5s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0s) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.gate-line { stroke-dasharray: 420; animation: gate-draw 5s ease-in-out infinite; }
+.gate-ring { animation: gate-fill 5s ease-in-out infinite; }
+.gate-popbubble { animation: gate-popbubble 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+
+
+/* Champs « mot de passe » : WebView2 (Edge) ajoute son propre œil « afficher » et sa croix « effacer ». Notre champ a déjà
+   son bouton (écran d'accès), qui apparaîtrait en double : on masque ceux du navigateur. */
+input::-ms-reveal, input::-ms-clear { display: none; }
